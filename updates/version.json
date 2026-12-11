@@ -1,6 +1,6 @@
 {
- "version": 66,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-66.zip",
- "sha256": "d0737fb2ec69be747d8223bee6560ef65f6a363db47b597c1352aa3bdf7143b7",
- "notes": "Horaires d'envoi : « 8h-22h », fin à minuit et plages de nuit acceptées"
+ "version": 67,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-67.zip",
+ "sha256": "b422e55d682cd4e2488c6ad4727bab5a70958ffba725b113686965feab0bd4d1",
+ "notes": "Bouton « Rafraîchir », réglages vérifiés après enregistrement"
 }
