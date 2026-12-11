@@ -1,6 +1,6 @@
 {
- "version": 86,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-86.zip",
- "sha256": "462567c426be3f6fd990d52e5d9e31e39395f0aa454ae0cf9132b0f60111db4b",
- "notes": "JobPilot apprend sur chaque site ce que Claude a fait et le refait seul ; offres récentes d'abord ; contrôle des sites chaque nuit ; relances ; entretiens dans l'agenda ; CV adapté au poste ; rappel pour vérifier le profil."
+ "version": 87,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-87.zip",
+ "sha256": "ca4a83e0e196ea26cccb1e00fe8807379d25e4fd4a8fc85096ece5ae3b950ee5",
+ "notes": "JobPilot apprend sur chaque site ce que Claude a fait et le refait seul ; offres récentes d'abord ; contrôle des sites chaque nuit ; relances ; entretiens dans l'agenda ; CV adapté au poste ; Meteojob lu avec le navigateur."
 }
