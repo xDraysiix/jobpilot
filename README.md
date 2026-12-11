@@ -26,7 +26,7 @@ Windows 10 ou 11, connexion internet. Gratuit.
 - **L'ordinateur doit rester allumé** : c'est lui qui fait le travail. JobPilot empêche la mise en veille tant qu'il tourne.
 - **Mettre en pause** : bouton « Mettre en pause » en haut de l'écran d'accueil (ou depuis le téléphone).
 - **Sur le téléphone** : Paramètres → Réglages → « Suivre sur mon téléphone ». Scanne le QR code, puis « Ajouter à l'écran d'accueil ». À la maison sur le même Wi-Fi ; partout (4G) avec l'application gratuite Tailscale sur le PC et le téléphone.
-- **Claude est facultatif** : JobPilot fonctionne sans IA. Si Claude Code est installé ou si une clé API Anthropic est renseignée, il s'en sert en plus pour les formulaires inhabituels, les candidatures spontanées et des lettres plus personnalisées.
+- **Claude est facultatif** : JobPilot fonctionne sans IA. Pour le relier : **Mes comptes → 🤖 Claude** → « Installer / connecter Claude Code » (si tu as un abonnement Claude Pro ou Max) ou colle une clé API Anthropic, puis « Tester Claude ». Il s'en sert alors pour les formulaires inhabituels, les candidatures spontanées et des lettres plus personnalisées.
 - **Mises à jour automatiques** : quand une nouvelle version est publiée ici, JobPilot affiche « Mise à jour disponible → Installer maintenant ».
 
 ## Tes données

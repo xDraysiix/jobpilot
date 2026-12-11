@@ -1,6 +1,6 @@
 {
- "version": 62,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-62.zip",
- "sha256": "2cb43547759b2a9eabfd025bc4128bba65ac903711b8ac5dfb330fa1f0309191",
- "notes": "Bandeau de mise à jour plus clair, bouton « Vérifier maintenant », mise à jour signalée sur le téléphone"
+ "version": 63,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-63.zip",
+ "sha256": "3cf4ea362fe19325fab84659fcd05b7de958106dfaff4076f90e2d6a9ee2d103",
+ "notes": "Connexion aux sites vérifiée, France Travail sans mot de passe enregistré, relier Claude en un clic"
 }
