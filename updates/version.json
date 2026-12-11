@@ -1,6 +1,6 @@
 {
- "version": 64,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-64.zip",
- "sha256": "e5b6495912f5855a14ce07f5fd9d5fc14459d12f6190f5acb9cb2f8fed4ce6b2",
- "notes": "Boutons « Vérifier la connexion » et « Tout vérifier » dans Mes comptes"
+ "version": 65,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-65.zip",
+ "sha256": "96f67f5d593b60653fbb74e7ca49343851ddee985dcc9081a8aed8ec2b274582",
+ "notes": "Boîte mail : explications claires et réglage automatique du port, mises à jour vérifiées toutes les 15 minutes"
 }
