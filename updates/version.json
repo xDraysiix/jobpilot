@@ -1,6 +1,6 @@
 {
- "version": 63,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-63.zip",
- "sha256": "3cf4ea362fe19325fab84659fcd05b7de958106dfaff4076f90e2d6a9ee2d103",
- "notes": "Connexion aux sites vérifiée, France Travail sans mot de passe enregistré, relier Claude en un clic"
+ "version": 64,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-64.zip",
+ "sha256": "e5b6495912f5855a14ce07f5fd9d5fc14459d12f6190f5acb9cb2f8fed4ce6b2",
+ "notes": "Boutons « Vérifier la connexion » et « Tout vérifier » dans Mes comptes"
 }
