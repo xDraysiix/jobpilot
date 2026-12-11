@@ -1,6 +1,6 @@
 {
- "version": 78,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-78.zip",
- "sha256": "5146c8a508d0e06edcae9ca4fcc328bf8f99b1ad2d2ffc7513ad7939fbcc8031",
- "notes": "Mes candidatures : où chaque candidature est partie et la réponse reçue. Boutons loupe (chercher) et arrêt en haut."
+ "version": 79,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-79.zip",
+ "sha256": "b2c491b0115b9cf19478db49c41fd8626408c4c45fa9d479f0bd24c020d970f2",
+ "notes": "Logo JobPilot sur l'écran d'accueil du téléphone. Mes candidatures : où chaque candidature est partie et la réponse reçue."
 }
