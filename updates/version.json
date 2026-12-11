@@ -1,6 +1,6 @@
 {
- "version": 60,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-60.zip",
- "sha256": "6c05d9a2151bb2f9f5235ddd2a33e825931710c05880639e9b8b4bdd73099d4c",
- "notes": "Version 60"
+ "version": 61,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-61.zip",
+ "sha256": "334a828e3e92b488ce413ef8abf5fd73ba11a26a49b5a804648648c5b32178de",
+ "notes": "Candidatures sur les sites sans attendre Claude"
 }
