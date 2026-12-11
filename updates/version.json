@@ -1,6 +1,6 @@
 {
- "version": 73,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-73.zip",
- "sha256": "dbcd848f4c40b77efbd5c1fab9ef17d72029f3b8969f32f047722fb20f4d8e8c",
- "notes": "Mises à jour plus fiables (nouvel essai automatique si le téléchargement échoue)"
+ "version": 74,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-74.zip",
+ "sha256": "12e4c64f2ae4eb18217ba1fa3a8cd7913bd2ba8f5a6dc82d0a99dbab641d257d",
+ "notes": "Recherche d'offres lancée tout de suite après l'installation et au démarrage si besoin"
 }
