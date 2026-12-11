@@ -1,6 +1,6 @@
 {
- "version": 79,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-79.zip",
- "sha256": "b2c491b0115b9cf19478db49c41fd8626408c4c45fa9d479f0bd24c020d970f2",
- "notes": "Logo JobPilot sur l'écran d'accueil du téléphone. Mes candidatures : où chaque candidature est partie et la réponse reçue."
+ "version": 80,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-80.zip",
+ "sha256": "34927b0739f27fc65d7e4c9c01c0328d7b832a2ceb1499b21bdfba6ea67de865",
+ "notes": "Offres HelloWork à nouveau récupérées + nouvelles offres Meteojob. Profil modifiable (nom, prénom…). Liste des problèmes. Salaire laissé vide quand il est facultatif. Réponses des recruteurs mieux rattachées, e-mails non distribués repérés."
 }
