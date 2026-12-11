@@ -1,6 +1,6 @@
 {
- "version": 85,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-85.zip",
- "sha256": "e144655e7b051490a073f29c0c316d5a7df7b925feeff9416419a153713aa4ab",
- "notes": "Plus de candidatures (cabinets, annonces sans nom, Michael Page, sites à code par e-mail), HelloWork réparé, Meteojob ajouté, profil modifiable, liste des problèmes, base de données plus robuste."
+ "version": 86,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-86.zip",
+ "sha256": "462567c426be3f6fd990d52e5d9e31e39395f0aa454ae0cf9132b0f60111db4b",
+ "notes": "JobPilot apprend sur chaque site ce que Claude a fait et le refait seul ; offres récentes d'abord ; contrôle des sites chaque nuit ; relances ; entretiens dans l'agenda ; CV adapté au poste ; rappel pour vérifier le profil."
 }
