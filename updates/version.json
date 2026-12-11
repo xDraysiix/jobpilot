@@ -1,6 +1,6 @@
 {
- "version": 69,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-69.zip",
- "sha256": "44661905405e2e742abe462712f9bb8c662a05bd4a810f896ce41ac6a246bda0",
- "notes": "Sécurité des mises à jour : retour automatique à la version précédente si la nouvelle ne démarre pas"
+ "version": 70,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-70.zip",
+ "sha256": "2f1673c7def66ae0a20723cf09017755dbda0a8403ae3d36dd0df59f90458211",
+ "notes": "Nombre d'offres trouvées sur l'accueil et sur le téléphone"
 }
