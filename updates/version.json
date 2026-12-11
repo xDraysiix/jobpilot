@@ -1,6 +1,6 @@
 {
- "version": 75,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-75.zip",
- "sha256": "14556fada8efc2243e72c5f74d593f666eb974200ca0d859e59ba8973f49cbd0",
- "notes": "Confirmations affichées dans un bandeau correctement reconnues"
+ "version": 76,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-76.zip",
+ "sha256": "d0aa2348a950309b42d7c9729b886cf0293eb1cbad28e7e103f18cb206d8c4c6",
+ "notes": "Numéro de téléphone saisi au bon format (07… ou +33…) selon le site"
 }
