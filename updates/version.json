@@ -1,6 +1,6 @@
 {
- "version": 76,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-76.zip",
- "sha256": "d0aa2348a950309b42d7c9729b886cf0293eb1cbad28e7e103f18cb206d8c4c6",
- "notes": "Numéro de téléphone saisi au bon format (07… ou +33…) selon le site"
+ "version": 77,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-77.zip",
+ "sha256": "c0729ca4538820981e5392e6d3a1bad5a5c61271e55faf65da48ec6cb9fed65c",
+ "notes": "Mes candidatures : où chaque candidature est partie et la réponse reçue. Boutons « Chercher » et « Arrêter » en haut."
 }
