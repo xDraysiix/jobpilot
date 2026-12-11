@@ -1,6 +1,6 @@
 {
- "version": 72,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-72.zip",
- "sha256": "ed5f122d7bae6d40635e7117d15e92115bf075b7ec86bd78d0b6b622ef365360",
- "notes": "Chiffres du jour mis en avant sur l'accueil"
+ "version": 73,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-73.zip",
+ "sha256": "dbcd848f4c40b77efbd5c1fab9ef17d72029f3b8969f32f047722fb20f4d8e8c",
+ "notes": "Mises à jour plus fiables (nouvel essai automatique si le téléchargement échoue)"
 }
