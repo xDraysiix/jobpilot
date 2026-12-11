@@ -1,6 +1,6 @@
 {
- "version": 80,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-80.zip",
- "sha256": "34927b0739f27fc65d7e4c9c01c0328d7b832a2ceb1499b21bdfba6ea67de865",
- "notes": "Offres HelloWork à nouveau récupérées + nouvelles offres Meteojob. Profil modifiable (nom, prénom…). Liste des problèmes. Salaire laissé vide quand il est facultatif. Réponses des recruteurs mieux rattachées, e-mails non distribués repérés."
+ "version": 81,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-81.zip",
+ "sha256": "459664e50620b78bc3b21aed16440c2b698b937499d340fe4ae6aa5014785f0c",
+ "notes": "Plus de candidatures : les cabinets de recrutement et les annonces sans nom d'entreprise ne sont plus bloqués après une première candidature. HelloWork réparé, Meteojob ajouté, profil modifiable, liste des problèmes."
 }
