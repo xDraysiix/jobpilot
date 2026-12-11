@@ -12,8 +12,10 @@ Windows 10 ou 11, connexion internet. Gratuit.
 
 ## Installation (5 minutes)
 
-1. Lance **JobPilot-Setup.exe**.
-2. Windows affiche « Windows a protégé votre ordinateur » (le logiciel n'est pas signé) : clique sur **Informations complémentaires** puis **Exécuter quand même**.
+1. Télécharge **JobPilot-Setup.exe**. Le navigateur peut afficher « JobPilot-Setup.exe n'est pas fréquemment téléchargé » : c'est normal pour un logiciel récent et non signé.
+   - **Edge** : ouvre les téléchargements (**Ctrl + J**), sur le fichier clique **…** → **Conserver** → **Afficher plus** → **Conserver quand même**.
+   - **Chrome** : dans les téléchargements, clique **Conserver**.
+2. Ouvre le fichier. Si Windows affiche « Windows a protégé votre ordinateur » : clique sur **Informations complémentaires** puis **Exécuter quand même**.
 3. Suis l'installation. Une fenêtre noire s'ouvre pendant quelques minutes (installation de Python et des composants) : ne la ferme pas.
 4. JobPilot s'ouvre et te pose quelques questions : ton identité, ton CV, les postes recherchés, la zone, les contrats, les exclusions.
 5. Va dans **Mes comptes** et connecte-toi à tes sites (France Travail, HelloWork, Meteojob). Tu tapes toi-même tes mots de passe : JobPilot garde seulement la session.
