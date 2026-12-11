@@ -1,6 +1,6 @@
 {
- "version": 82,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-82.zip",
- "sha256": "66693caf13216994ced770e1e4767de1d5d16c160c3459504c2fa80575b74154",
- "notes": "Plus de candidatures (cabinets de recrutement, annonces sans nom), HelloWork réparé, Meteojob ajouté, profil modifiable, liste des problèmes, réponses en HTML mieux lues."
+ "version": 83,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-83.zip",
+ "sha256": "20363d869775a66d7488cde098a78ac9edac2460ff7d72161c9162e898c69317",
+ "notes": "Plus de candidatures (cabinets, annonces sans nom, Michael Page, sites à code par e-mail), HelloWork réparé, Meteojob ajouté, profil modifiable, liste des problèmes."
 }
