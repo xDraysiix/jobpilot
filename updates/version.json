@@ -1,6 +1,6 @@
 {
- "version": 65,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-65.zip",
- "sha256": "96f67f5d593b60653fbb74e7ca49343851ddee985dcc9081a8aed8ec2b274582",
- "notes": "Boîte mail : explications claires et réglage automatique du port, mises à jour vérifiées toutes les 15 minutes"
+ "version": 66,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-66.zip",
+ "sha256": "d0737fb2ec69be747d8223bee6560ef65f6a363db47b597c1352aa3bdf7143b7",
+ "notes": "Horaires d'envoi : « 8h-22h », fin à minuit et plages de nuit acceptées"
 }
