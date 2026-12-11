@@ -1,6 +1,6 @@
 {
- "version": 68,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-68.zip",
- "sha256": "35e5f6159ba20bb111cc45da360e8d7bccd94cd06a6bd137d0b5f1322d7823be",
- "notes": "Bouton « Rafraîchir », réglages vérifiés après enregistrement"
+ "version": 69,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-69.zip",
+ "sha256": "44661905405e2e742abe462712f9bb8c662a05bd4a810f896ce41ac6a246bda0",
+ "notes": "Sécurité des mises à jour : retour automatique à la version précédente si la nouvelle ne démarre pas"
 }
