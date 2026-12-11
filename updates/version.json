@@ -1,6 +1,6 @@
 {
- "version": 74,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-74.zip",
- "sha256": "12e4c64f2ae4eb18217ba1fa3a8cd7913bd2ba8f5a6dc82d0a99dbab641d257d",
- "notes": "Recherche d'offres lancée tout de suite après l'installation et au démarrage si besoin"
+ "version": 75,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-75.zip",
+ "sha256": "14556fada8efc2243e72c5f74d593f666eb974200ca0d859e59ba8973f49cbd0",
+ "notes": "Confirmations affichées dans un bandeau correctement reconnues"
 }
