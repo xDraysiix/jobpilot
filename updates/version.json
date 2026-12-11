@@ -1,6 +1,6 @@
 {
- "version": 81,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-81.zip",
- "sha256": "459664e50620b78bc3b21aed16440c2b698b937499d340fe4ae6aa5014785f0c",
- "notes": "Plus de candidatures : les cabinets de recrutement et les annonces sans nom d'entreprise ne sont plus bloqués après une première candidature. HelloWork réparé, Meteojob ajouté, profil modifiable, liste des problèmes."
+ "version": 82,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-82.zip",
+ "sha256": "66693caf13216994ced770e1e4767de1d5d16c160c3459504c2fa80575b74154",
+ "notes": "Plus de candidatures (cabinets de recrutement, annonces sans nom), HelloWork réparé, Meteojob ajouté, profil modifiable, liste des problèmes, réponses en HTML mieux lues."
 }
