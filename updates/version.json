@@ -1,6 +1,6 @@
 {
- "version": 99,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-99.zip",
- "sha256": "e2b2eefcdad30c1fd06f40aa5f16139887e24355614e17afae1f1b376a6c3b18",
- "notes": "Contrôle de nuit sans fausse alerte ; liste des problèmes nettoyée des anomalies déjà corrigées ; réponses France Travail lues automatiquement."
+ "version": 100,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-100.zip",
+ "sha256": "65ad8424d5455e0d860f9d1d774872f70ea097f76499808450a5105b3d81b917",
+ "notes": "Les offres les plus récentes partent toujours en premier (sites, France Travail et e-mails)."
 }
