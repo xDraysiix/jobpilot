@@ -1,6 +1,6 @@
 {
- "version": 96,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-96.zip",
- "sha256": "190dea3a76ca40e39d4d24b8891c18c8bf920776e80f0236bb1cf9453107e92f",
- "notes": "Préparation de la lecture des réponses dans l'espace France Travail."
+ "version": 97,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-97.zip",
+ "sha256": "e29a6902d00377f41c9baa2031727854cf1b5077f713f550eb288ad686a323c5",
+ "notes": "Nouveau : JobPilot lit les réponses des recruteurs dans ton espace France Travail (refus, candidature retenue) 4 fois par jour."
 }
