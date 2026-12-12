@@ -1,0 +1,7 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body><h1>Comptable H/F</h1>
+<form id="f"><label for="n">Nom</label><input id="n">
+<label for="e">E-mail</label><input id="e" type="email">
+<label for="t">Téléphone</label><input id="t">
+<button type="submit">Envoyer ma candidature</button><div id="err"></div></form>
+<script>document.getElementById('f').onsubmit=ev=>{ev.preventDefault();
+ document.getElementById('err').innerHTML='<div class="error">Le numéro de téléphone est invalide</div>'};</script></body></html>

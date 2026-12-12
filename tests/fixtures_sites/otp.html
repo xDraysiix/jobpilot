@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body><h1>Collaborateur comptable H/F</h1>
+<p>Notre client recrute…</p><a href="#postuler">Postuler</a>
+<div id="postuler"><form id="f"><label for="p">Prénom</label><input id="p" required>
+<label for="n">Nom</label><input id="n" required>
+<label for="e">Email</label><input id="e" type="email" required>
+<label for="cv">CV</label><input id="cv" type="file" required>
+<button type="submit">Postuler</button></form></div>
+<script>
+document.getElementById('f').onsubmit=ev=>{ev.preventDefault();
+ const ok=['p','n','e'].every(i=>document.getElementById(i).value)&&document.getElementById('cv').files.length;
+ if(!ok) return;
+ document.getElementById('postuler').innerHTML='<form id="g"><p>Un code vous a été envoyé par e-mail.</p><label for="c">Code de vérification</label><input id="c" required><button type="submit">Valider</button></form>';
+ document.getElementById('g').onsubmit=e2=>{e2.preventDefault(); if(document.getElementById('c').value==='123456'){document.getElementById('postuler').innerHTML='<p>Votre candidature a bien été envoyée.</p>';}};
+};</script></body></html>

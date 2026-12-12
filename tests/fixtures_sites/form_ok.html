@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body><h1>Comptable H/F</h1>
+<form id="f"><label for="n">Nom</label><input id="n" required>
+<label for="p">Prénom</label><input id="p" required>
+<label for="e">E-mail</label><input id="e" type="email" required>
+<label for="t">Téléphone</label><input id="t" required>
+<label for="m">Votre message</label><textarea id="m"></textarea>
+<label for="cv">CV</label><input id="cv" type="file">
+<label><input type="checkbox" id="c" required> J'accepte les conditions générales d'utilisation</label>
+<button type="submit">Envoyer ma candidature</button></form>
+<script>document.getElementById('f').onsubmit=ev=>{ev.preventDefault();
+ const ok=['n','p','e','t'].every(i=>document.getElementById(i).value)&&document.getElementById('c').checked&&document.getElementById('cv').files.length;
+ if(ok){document.getElementById('f').remove();document.body.insertAdjacentHTML('beforeend','<p>À bientôt.</p>')}};</script></body></html>
