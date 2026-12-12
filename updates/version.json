@@ -1,6 +1,6 @@
 {
- "version": 93,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-93.zip",
- "sha256": "67d76341fbb8bef2a0cefbeedfef8ab63de62b765e6a41aac7ac3e35bb307dc2",
- "notes": "Moins de temps perdu : sites à captcha reconnus même en passant par un autre site ou un employeur déjà vu, créneau HelloWork réservé aux vraies candidatures HelloWork, écran « Pourquoi ça attend »."
+ "version": 94,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-94.zip",
+ "sha256": "a41a701b883b205cb0368746aa2639fdc95012204b0d3b423945c57e01ba655f",
+ "notes": "Préparation de la lecture des réponses dans l'espace France Travail."
 }
