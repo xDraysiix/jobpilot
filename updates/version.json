@@ -1,6 +1,6 @@
 {
- "version": 94,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-94.zip",
- "sha256": "a41a701b883b205cb0368746aa2639fdc95012204b0d3b423945c57e01ba655f",
+ "version": 95,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-95.zip",
+ "sha256": "c89aa422084d35c0c5f8488e6ce2e900782d839ebce2d76a9455edf655d186d0",
  "notes": "Préparation de la lecture des réponses dans l'espace France Travail."
 }
