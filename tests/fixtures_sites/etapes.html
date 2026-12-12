@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<form id="s1"><label for="e">Adresse e-mail</label><input id="e" type="email" required>
+<label for="n">Nom</label><input id="n" required><label for="cv">Votre CV</label><input id="cv" type="file" required>
+<button type="button" onclick="if(document.getElementById('e').value&&document.getElementById('cv').files.length){s1.style.display='none';s2.style.display='block'}">Suivant</button></form>
+<form id="s2" style="display:none"><fieldset><legend>Êtes-vous autorisé à travailler en France ?</legend>
+<label><input type="radio" name="w" value="o" required> Oui</label><label><input type="radio" name="w" value="n"> Non</label></fieldset>
+<fieldset><legend>Êtes-vous reconnu travailleur handicapé (RQTH) ?</legend>
+<label><input type="radio" name="h" value="o" required> Oui</label><label><input type="radio" name="h" value="n"> Non</label></fieldset>
+<label for="d">Niveau d'études</label><select id="d" required><option value="">Sélectionnez</option><option>Bac</option><option>Bac+2</option><option>Bac+3</option></select>
+<label for="q">Pourquoi notre entreprise ?</label><input id="q" required>
+<button type="button" onclick="const w=document.querySelector('[name=w]:checked'),h=document.querySelector('[name=h]:checked');
+ if(w&&h&&w.value=='o'&&h.value=='n'&&document.getElementById('d').value&&document.getElementById('q').value){document.body.innerHTML='<h2>Merci pour votre candidature !</h2>'}">Envoyer ma candidature</button></form>
+</body></html>
