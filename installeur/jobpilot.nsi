@@ -1,5 +1,5 @@
 ; Installateur Windows de JobPilot (JobPilot-Setup.exe).
-; Reconstitué à partir du JobPilot-Setup.exe de la version 100.
+; Reconstitué à partir du JobPilot-Setup.exe v100 et vérifié avec le script d'origine (nsis/jobpilot.nsi de l'ancienne conversation).
 ; Ne se lance pas à la main : utiliser « python outils/fabriquer.py », qui prépare le dossier SRC puis appelle makensis.
 ;   makensis /DSRC=<dossier contenant "Installer JobPilot.bat" et fichiers\> /DVERSION=<N> /DOUT=<JobPilot-Setup.exe> jobpilot.nsi
 
@@ -69,6 +69,9 @@ Section "JobPilot"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\JobPilot" "UninstallString" '"$INSTDIR\Desinstaller JobPilot.exe"'
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\JobPilot" "NoModify" 1
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\JobPilot" "NoRepair" 1
+  ; Nettoyage du dossier temporaire (comme dans le script d'origine)
+  SetOutPath "$TEMP"
+  RMDir /r "$TEMP\JobPilotSetup"
 SectionEnd
 
 Section "Uninstall"

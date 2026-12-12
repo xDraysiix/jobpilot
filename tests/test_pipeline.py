@@ -20,6 +20,11 @@ def app_env(tmp_path, monkeypatch):
 
     monkeypatch.setattr(db, "engine", create_engine(f"sqlite:///{tmp_path / 'test.db'}"))
     monkeypatch.setattr(profile, "PROFILE_PATH", tmp_path / "profile.json")
+    # Critères de test fixes : le config/criteria.yaml du dépôt est vide (rempli au premier lancement)
+    from app.config import load_criteria
+    criteres = dict(load_criteria(), titres={"N1": ["comptable"], "N2": ["gestionnaire de paie"]},
+                    mots_intitule_requis=["comptab", "paie"])
+    monkeypatch.setattr(pipeline, "load_criteria", lambda: criteres)
     db.init_db()
     return db, pipeline
 

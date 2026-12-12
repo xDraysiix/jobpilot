@@ -12,13 +12,18 @@ Tout ce qu'il faut est dans ce dépôt :
 | Mises à jour publiées | `updates/version.json` + `updates/JobPilot-maj-N.zip` (5 derniers) |
 
 Le code de la version 100 a été repris tel quel du paquet publié `updates/JobPilot-maj-100.zip`.
-`installeur/jobpilot.nsi` a été reconstitué à partir de `JobPilot-Setup.exe` v100 : il produit un installateur
-qui contient exactement les mêmes fichiers.
+`installeur/jobpilot.nsi` a été reconstitué à partir de `JobPilot-Setup.exe` v100 puis comparé au script d'origine
+de l'ancienne conversation (mêmes pages, textes, raccourcis, registre et désinstallation) : il produit un installateur
+qui contient exactement les mêmes fichiers. Les tests d'origine (`tests/`, avec les pages modèles `tests/fixtures_sites/`)
+viennent aussi de l'ancienne conversation ; les noms personnels y ont été remplacés par des valeurs fictives.
+`outils/fabriquer.py` remplace l'ancienne commande de fabrication lancée à la main (même résultat, plus de vérifications).
 
 ## Publier une nouvelle version
 
 1. Modifier le code, puis augmenter `VERSION` dans `app/version.py` (ex. 100 → 101).
-2. Prérequis : Python 3.12 avec `pip install -r requirements.txt ruff`, et NSIS (`makensis`).
+2. Prérequis : Python 3.12 avec `pip install -r requirements.txt ruff`, puis `python -m playwright install chromium`
+   (pour les tests du moteur de candidature sur les pages modèles), et NSIS (`makensis`).
+   Les 88 tests prennent environ 5 minutes.
 3. `python outils/fabriquer.py --publier --notes "Ce qui change, en une phrase simple."`
    - lance ruff (F821, F811, E9), pytest et `import app.main` : **si un seul échoue, rien n'est fabriqué ni publié** ;
    - fabrique `dist/JobPilot-maj-N.zip` et `dist/JobPilot-Setup.exe` ;
