@@ -1,6 +1,6 @@
 {
- "version": 90,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-90.zip",
- "sha256": "fded532f1ec747d3bf7f7da49be5a054a9759a9735a604de0833ea2ecdf3f661",
- "notes": "Accueil : vraies réponses (sans les accusés automatiques) et ce qui marche par canal. Entretiens sans doublons. Sauvegarde automatique chaque nuit. Candidatures plus rapides."
+ "version": 91,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-91.zip",
+ "sha256": "06fcff9ae2849ddfc9d64d645b1d26caccbecb2593c8d58a587caed44b0ca4a8",
+ "notes": "Mots exclus respectés aussi entre parenthèses ; sites qui refusent toujours sortis de la file plus vite ; vraies réponses sur l'accueil ; sauvegardes."
 }
