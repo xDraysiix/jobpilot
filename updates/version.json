@@ -1,6 +1,6 @@
 {
- "version": 92,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-92.zip",
- "sha256": "f3786e7db282373a9ec975c2e37f9a27ef71651362a42d902c9b8c1fa16721ac",
- "notes": "Moins de temps perdu : sites à captcha reconnus même en passant par un autre site, créneau HelloWork réservé aux vraies candidatures HelloWork, offres des sites exclus mises de côté, écran « Pourquoi ça attend »."
+ "version": 93,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-93.zip",
+ "sha256": "67d76341fbb8bef2a0cefbeedfef8ab63de62b765e6a41aac7ac3e35bb307dc2",
+ "notes": "Moins de temps perdu : sites à captcha reconnus même en passant par un autre site ou un employeur déjà vu, créneau HelloWork réservé aux vraies candidatures HelloWork, écran « Pourquoi ça attend »."
 }
