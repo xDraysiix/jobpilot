@@ -1,6 +1,6 @@
 {
- "version": 88,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-88.zip",
- "sha256": "20035a7cfbfbf21b5719a1caf1b0322074d9d3a820bf6ea5eba417b5e7973e8e",
- "notes": "JobPilot apprend sur chaque site ce que Claude a fait et le refait seul ; offres récentes d'abord ; contrôle des sites chaque nuit ; relances ; entretiens dans l'agenda ; CV adapté au poste ; offres Meteojob réparées."
+ "version": 89,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-89.zip",
+ "sha256": "1a53d1cdb211b606aa3b88c2dfd33fab5fa7484ba9c919d94a995c40624c1db8",
+ "notes": "Candidatures plus rapides : sites et France Travail en même temps, pauses inutiles supprimées, France Travail débloqué (offres retirées), collecte plus rapide."
 }
