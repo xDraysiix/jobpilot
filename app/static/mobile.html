@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f5bea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JobPilot">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" href="/favicon.ico">
+<title>JobPilot</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--txt:#1d2433;--mut:#6b7385;--acc:#2f5bea;--ok:#1f9d55;--warn:#e07a00;--line:#e6e8ef}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);
+       padding:env(safe-area-inset-top) 14px calc(20px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;gap:8px;padding:14px 0 6px}
+  header img{width:28px;height:28px}
+  header h1{font-size:19px;margin:0;flex:1}
+  .mut{color:var(--mut);font-size:13px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+  .state{display:flex;gap:12px;align-items:center}
+  .dot{width:14px;height:14px;border-radius:50%;flex:none;background:#94a3b8}
+  .travail .dot{background:var(--ok);animation:p 1.5s infinite}.attente .dot{background:var(--acc)}.pause .dot{background:var(--warn)}
+  @keyframes p{50%{box-shadow:0 0 0 8px #1f9d5530}}
+  .state b{font-size:17px}
+  button{width:100%;border:0;border-radius:12px;padding:14px;font:600 16px inherit;color:#fff;background:var(--acc);margin-top:12px}
+  button.go{background:var(--ok)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid .card{margin:0;text-align:center}
+  .v{font-size:28px;font-weight:700}
+  h2{font-size:15px;margin:18px 4px 6px}
+  ul{list-style:none;margin:0;padding:0}
+  li{padding:10px 0;border-bottom:1px solid var(--line)}
+  li:last-child{border:0}
+  li b{display:block;font-size:14px}
+  li.envoi b{color:var(--ok)} li.entretien b,li.test b,li.proposition b{color:var(--acc)}
+  .todo{background:#fff7ed;border-color:#fed7aa}
+  a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><img src="/icon.png" alt=""><h1>JobPilot</h1><span class="mut" id="maj"></span></header>
+
+<div class="card" id="st"><div class="state"><span class="dot"></span><div><b id="st-t">Chargement…</b><div class="mut" id="st-p"></div></div></div>
+  <button id="pb" onclick="togglePause()">⏸ Mettre en pause</button></div>
+
+<div class="card" style="text-align:center"><div class="v" id="k0">–</div><div class="mut">offres trouvées <span id="k0b"></span></div></div>
+<div class="grid">
+  <div class="card"><div class="v" id="k1">–</div><div class="mut">aujourd'hui</div></div>
+  <div class="card"><div class="v" id="k2">–</div><div class="mut">7 derniers jours</div></div>
+  <div class="card"><div class="v" id="k3">–</div><div class="mut">au total</div></div>
+  <div class="card"><div class="v" id="k4">–</div><div class="mut">vraies réponses</div></div>
+</div>
+
+<div class="card todo" id="upd" hidden></div>
+<div class="card todo" id="todo" hidden><b>À faire sur l'ordinateur</b><ul id="todo-l"></ul></div>
+
+<h2>Entretiens</h2>
+<div class="card"><ul id="ent"></ul></div>
+
+<h2>Ce qui s'est passé</h2>
+<div class="card"><ul id="feed"></ul></div>
+
+<p class="mut" style="text-align:center">Astuce : ajoute cette page à ton écran d'accueil (menu du navigateur → « Ajouter à l'écran d'accueil »).<br>
+Elle fonctionne sur le Wi-Fi de la maison, et partout (4G) si Tailscale est activé sur le téléphone.</p>
+
+<script>
+const $ = s => document.querySelector(s);
+// code secret : dans l'adresse (QR code), sinon celui mémorisé sur ce téléphone
+const T = new URLSearchParams(location.search).get('t') || (() => { try{ return localStorage.getItem('jp_t') || ''; }catch(e){ return ''; } })();
+try{ if(T) localStorage.setItem('jp_t', T); }catch(e){}
+const man = document.createElement('link'); man.rel = 'manifest'; man.href = '/manifest.webmanifest?t=' + encodeURIComponent(T); document.head.appendChild(man);
+const get = (url, opts = {}) => fetch(url, {...opts, cache: 'no-store', headers: {...(opts.headers || {}), 'X-JP-Token': T}});
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let H = null;
+const quand = d => { const x = new Date(d), t = new Date().toDateString() === x.toDateString();
+  return (t ? '' : x.toLocaleDateString('fr-FR', {day:'numeric', month:'short'}) + ' ') + x.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}); };
+async function load(){
+  try{
+    const r = await get('/api/home'); if(!r.ok) throw new Error('code ' + r.status);
+    H = await r.json();
+  }catch(e){ $('#st-t').textContent = String(e).includes('403') ? 'Code secret manquant ou périmé' : 'Ordinateur injoignable';
+    $('#st-p').textContent = String(e).includes('403') ? 'Rescanne le QR code affiché dans JobPilot (Paramètres → Réglages → Suivre sur mon téléphone).'
+      : 'Vérifie que le PC est allumé, et que Tailscale est activé sur le téléphone si tu n\'es pas chez toi. (' + e.message + ')';
+    $('#st').className = 'card'; return; }
+  const T = {travail:'JobPilot travaille', attente:'JobPilot est actif', pause:'JobPilot est en pause'};
+  $('#st').className = 'card ' + H.etat; $('#st-t').textContent = T[H.etat] || 'JobPilot'; $('#st-p').textContent = H.texte;
+  $('#pb').textContent = H.paused ? '▶ Reprendre' : '⏸ Mettre en pause'; $('#pb').className = H.paused ? 'go' : '';
+  $('#k1').textContent = H.aujourdhui; $('#k2').textContent = H.par_jour.reduce((a, x) => a + x.n, 0);
+  $('#k3').textContent = H.total; $('#k4').textContent = H.reponses;
+  $('#k0').textContent = H.trouvees ?? '–'; $('#k0b').textContent = H.trouvees_jour ? `(dont ${H.trouvees_jour} aujourd'hui)` : '';
+  $('#upd').hidden = !H.maj; if(H.maj) $('#upd').innerHTML = `<b>Mise à jour ${H.maj} disponible</b><br><span class="mut">Installe-la depuis JobPilot sur l'ordinateur (bandeau en haut).</span>`;
+  $('#todo').hidden = !H.a_faire.length; $('#todo-l').innerHTML = H.a_faire.map(t => `<li>${esc(t.texte)}</li>`).join('');
+  $('#feed').innerHTML = H.fil.length ? H.fil.slice(0, 25).map(e => `<li class="${e.type}"><span class="mut">${quand(e.date)}</span><b>${esc(e.titre)}</b><span class="mut">${esc(e.detail)}</span></li>`).join('')
+    : '<li class="mut">Rien pour l\'instant.</li>';
+  $('#maj').textContent = 'à jour ' + new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'});
+  try{
+    const ents = await get('/api/entretiens').then(r => r.json());
+    $('#ent').innerHTML = ents.length ? ents.slice(0, 6).map(e => `<li><b>${esc(e.quand || 'date à confirmer')}</b>${esc(e.entreprise)} — ${esc(e.poste)}
+      ${/^https?:/.test(e.lien || '') ? `<br><a href="${esc(e.lien)}">Rejoindre l'entretien</a>` : ''}</li>`).join('') : '<li class="mut">Aucun pour le moment.</li>';
+  }catch(e){}
+}
+async function togglePause(){
+  if(!H) return;
+  const want = !H.paused;
+  if(want && !confirm('Mettre JobPilot en pause ? Plus aucune candidature ne partira.')) return;
+  await get('/api/pause', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({paused:want})});
+  load();
+}
+load(); setInterval(() => { if(!document.hidden) load(); }, 15000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) load(); });
+</script>
+</body>
+</html>

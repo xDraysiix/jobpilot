@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobPilot</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--mut:#6b7280;--line:#e5e7eb;--acc:#2f5bea;--ok:#1f9d55;--warn:#d97706;--bad:#dc2626}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{display:flex;align-items:center;gap:10px;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  header h1{font-size:18px;margin:0}
+  header > .btn{white-space:nowrap;padding:8px 12px} header nav{display:flex;flex-wrap:wrap} header nav button{white-space:nowrap} .hstate{white-space:nowrap}
+  nav button{background:none;border:0;padding:8px 12px;border-radius:6px;cursor:pointer;font:inherit;color:var(--mut)}
+  nav button.on{background:#eef2ff;color:var(--acc);font-weight:600}
+  .grow{flex:1}
+  .btn{background:var(--acc);color:#fff;border:0;padding:8px 14px;border-radius:6px;cursor:pointer;font:inherit}
+  .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn:disabled{opacity:.5;cursor:default}
+  main{padding:20px 24px;max-width:1400px;margin:auto}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .kpi .v{font-size:26px;font-weight:700}.kpi .l{color:var(--mut);font-size:12px}
+  .grid2{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:140px;padding-top:10px}
+  .bars div{flex:1;background:var(--acc);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+  .bars span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:10px;color:var(--mut)}
+  .row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{background:#fafafa;font-size:12px;color:var(--mut);font-weight:600}
+  tr:hover td{background:#fafbff}
+  td.t{cursor:pointer}td.t b{color:var(--acc)}
+  .score{display:inline-block;min-width:34px;text-align:center;border-radius:12px;padding:1px 8px;font-weight:700;font-size:12px}
+  .s-hi{background:#dcfce7;color:#166534}.s-md{background:#fef3c7;color:#92400e}.s-lo{background:#fee2e2;color:#991b1b}
+  .mut{color:var(--mut);font-size:12px}
+  .kanban{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px}
+  .col{min-width:240px;background:#eef0f4;border-radius:10px;padding:8px}
+  .col h3{font-size:13px;margin:4px 6px 8px}
+  .kc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px;cursor:pointer;font-size:13px}
+  #drawer{position:fixed;top:0;right:0;width:min(620px,100%);height:100%;background:#fff;box-shadow:-4px 0 20px #0002;padding:20px;overflow:auto;transform:translateX(100%);transition:.2s;z-index:10}
+  #drawer.open{transform:none}
+  #drawer pre{white-space:pre-wrap;font:13px/1.5 inherit;background:#fafafa;padding:12px;border-radius:8px}
+  .form{display:grid;grid-template-columns:220px 1fr;gap:8px 12px;align-items:center}
+  .form textarea{min-height:90px}
+  .hide{display:none}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:20}
+  .pill{font-size:11px;padding:1px 7px;border-radius:10px;background:#eef2ff;color:var(--acc);margin-left:4px}
+  .res{font-size:13px}.res.ok{color:var(--ok)}.res.ko{color:var(--bad)}
+  .chk{display:flex;gap:8px;padding:3px 0}
+  #wiz{position:fixed;inset:0;background:#0008;z-index:30;display:flex;align-items:center;justify-content:center}
+  #wiz .box{background:#fff;border-radius:12px;width:min(760px,96vw);max-height:92vh;overflow:auto;padding:24px}
+  #wiz h2{margin:0 0 4px}#wiz .steps{color:var(--mut);font-size:12px;margin-bottom:14px}
+  #wiz .tags label{display:inline-flex;gap:4px;margin:3px 10px 3px 0}
+  #wiz textarea{width:100%;min-height:70px}#wiz .form input{width:100%}
+  .xp{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px}
+  .pe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 12px;margin-bottom:10px}
+  .pe-grid label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}
+  .pe-grid input,.pe-grid select,.pe-item textarea,.pe-block textarea{font:inherit;padding:7px 9px;border:1px solid #d0d7e2;border-radius:8px;color:var(--txt)}
+  .pe-item{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:#fafbfd}
+  .pe-item textarea,.pe-block textarea{width:100%;min-height:70px;box-sizing:border-box}
+  .pe-h{font-weight:600;margin:14px 0 6px}
+  .vtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .vtabs button{border:1px solid #d0d7e2;background:#fff;border-radius:20px;padding:8px 14px;font-size:14px;cursor:pointer}
+  .vtabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .vtabs button b{margin-left:4px;opacity:.8}
+  .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap;background:#eef2f7;color:#334155}
+  .b-envoi{background:#e0ecff;color:#1d4ed8}.b-vu{background:#ede9fe;color:#6d28d9}.b-ok{background:#dcfce7;color:#166534}
+  .b-ko{background:#fee2e2;color:#991b1b}.b-wait{background:#f1f5f9;color:#64748b}.b-warn{background:#fff7ed;color:#9a3412}
+  .hstate{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:20px;background:#f1f5f9;font-weight:600;font-size:13px}
+  .hstate .dot{width:10px;height:10px;border-radius:50%;background:#94a3b8}
+  .hstate.travail .dot{background:var(--ok);box-shadow:0 0 0 4px #1f9d5530;animation:pulse 1.5s infinite}
+  .hstate.attente .dot{background:var(--acc)} .hstate.pause .dot{background:var(--warn)}
+  .hstate.pause{background:#fff7ed;color:#9a3412}
+  @keyframes pulse{50%{box-shadow:0 0 0 8px #1f9d5500}}
+  #pausebtn.reprendre{background:var(--ok)}
+  .subnav{display:flex;gap:6px;padding:8px 24px;background:#fff;border-bottom:1px solid var(--line)}
+  .subnav.hide{display:none}
+  .subnav button{background:none;border:1px solid var(--line);padding:6px 12px;border-radius:16px;cursor:pointer;font:inherit;color:var(--mut)}
+  .subnav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+  .hero{display:flex;align-items:center;gap:18px;padding:22px 24px}
+  .hero .big{width:18px;height:18px;border-radius:50%;flex:none;background:#94a3b8}
+  .hero.travail .big{background:var(--ok);animation:pulse 1.5s infinite}.hero.attente .big{background:var(--acc)}.hero.pause .big{background:var(--warn)}
+  .hero h2{margin:0;font-size:20px}.hero p{margin:4px 0 0;color:var(--mut)}
+  .day{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:0;margin:12px 0;border-radius:14px;overflow:hidden;background:var(--acc);color:#fff}
+  .day>*{padding:20px 22px}.day>*+*{border-left:1px solid #ffffff33}
+  .day .v{font-size:46px;font-weight:800;line-height:1}.day .l{margin-top:6px;font-weight:600}.day .s{margin-top:4px;font-size:12px;opacity:.85}
+  .day .tot{list-style:none;margin:0;background:#00000014;display:flex;flex-direction:column;justify-content:center;gap:8px}
+  .day .tot li{display:flex;justify-content:space-between;gap:10px;font-size:14px}.day .tot b{font-size:20px}
+  @media(max-width:800px){.day{grid-template-columns:1fr}.day>*+*{border-left:0;border-top:1px solid #ffffff33}}
+  .feed{list-style:none;margin:0;padding:0}.feed li{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .feed .h{color:var(--mut);font-size:12px;min-width:92px}.feed b{display:block}.feed .d{color:var(--mut);font-size:13px}
+  .feed li.envoi b{color:var(--ok)}.feed li.entretien b,.feed li.test b,.feed li.proposition b{color:var(--acc)}.feed li.refus b{color:var(--mut)}
+  .todo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  @media(max-width:800px){.grid2{grid-template-columns:1fr}}
+  .alert{background:#fff7ed;border:1px solid #fed7aa;padding:10px 14px;border-radius:8px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1 style="display:flex;align-items:center;gap:8px"><img src="/icon.png" width="26" height="26" alt="">JobPilot</h1>
+  <nav>
+    <button data-tab="accueil" class="on">Accueil</button>
+    <button data-tab="offres">Mes candidatures</button>
+    <button data-tab="entretiens">Entretiens</button>
+    <button data-tab="comptes">Mes comptes</button>
+    <button data-tab="profil" data-group="parametres">Paramètres</button>
+  </nav>
+  <div class="grow"></div>
+  <div id="hstate" class="hstate"><span class="dot"></span><span id="hstate-t">…</span></div>
+  <button class="btn sec" onclick="location.reload()" title="Rafraîchir la page">↻</button>
+  <button class="btn sec" onclick="searchNow()" title="Chercher de nouvelles offres tout de suite">🔍</button>
+  <button class="btn" id="pausebtn" onclick="togglePause()">Mettre en pause</button>
+  <button class="btn sec" onclick="quitApp()" title="Fermer complètement JobPilot" style="color:#b42318">⏻</button>
+</header>
+<div id="subnav" class="subnav hide">
+  <button data-sub="profil" class="on">Mon profil et mon CV</button>
+  <button data-sub="criteres">Ce que je cherche</button>
+  <button data-sub="reglages">Réglages</button>
+  <button data-sub="problemes">⚠️ Problèmes <b id="nb-pb"></b></button>
+  <button data-sub="journal">Journal technique</button>
+</div>
+
+<main>
+  <!-- ACCUEIL -->
+  <section id="accueil">
+    <div id="setup" class="alert hide"></div>
+    <div class="card hero" id="hero"><div class="big"></div><div style="flex:1"><h2 id="hero-t">Chargement…</h2><p id="hero-p"></p></div>
+      <button class="btn" id="pausebtn2" onclick="togglePause()">Mettre en pause</button></div>
+    <div class="day">
+      <div class="today"><div class="v" id="k-today">–</div><div class="l">candidatures envoyées aujourd'hui</div><div class="s" id="k-canaux"></div></div>
+      <div class="today"><div class="v" id="k-new">–</div><div class="l">nouvelles offres trouvées aujourd'hui</div></div>
+      <ul class="tot" id="k-totals"></ul>
+    </div>
+    <div class="card" id="todo-card" style="margin-bottom:12px"><b>À faire de ton côté</b><div id="todo"></div></div>
+    <div class="grid2">
+      <div class="card"><b>Ce qui s'est passé</b><ul class="feed" id="feed"></ul></div>
+      <div>
+        <div class="card"><b>7 derniers jours</b><div class="bars" id="bars"></div><div style="height:20px"></div></div>
+        <div class="card" style="margin-top:12px"><b>Ce qui donne des réponses</b>
+          <table style="margin-top:6px"><thead><tr><th>Par</th><th>Envoyées</th><th>Vraies réponses</th><th>Entretiens</th></tr></thead><tbody id="k-eff"></tbody></table>
+          <p class="mut" style="margin:6px 0 0">Horaires d'envoi : <b id="k-hours"></b>.</p>
+          <p class="mut" style="margin:6px 0 0"><b id="k-file">–</b> offres attendent leur tour · <b id="k-main">–</b> sont à faire à la main (voir « Mes candidatures »).</p>
+          <p class="mut" style="margin:6px 0 0">Pour <b>arrêter</b> : bouton « Mettre en pause » en haut. Pour l'éteindre complètement : Paramètres → Réglages → « Arrêter JobPilot ».</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OFFRES -->
+  <section id="offres" class="hide">
+    <div class="vtabs">
+      <button data-v="envoyees" class="on">✉️ Candidatures envoyées <b id="cv-envoyees"></b></button>
+      <button data-v="main">✋ À faire à la main <b id="cv-main"></b></button>
+      <button data-v="attente">⏳ En attente d'envoi <b id="cv-attente"></b></button>
+      <button data-v="toutes">📋 Toutes les offres <b id="cv-toutes"></b></button>
+    </div>
+    <div class="filters">
+      <input id="fq" placeholder="Rechercher (poste, entreprise, ville)" style="min-width:260px">
+      <select id="fstatut"><option value="">Tous les statuts</option></select>
+      <select id="fcontrat"><option value="">Tous contrats</option><option>CDI</option><option>CDD</option><option>Intérim</option><option>Freelance</option><option>Alternance</option></select>
+      <select id="fsource" class="xtra"><option value="">Toutes sources</option><option value="france_travail">France Travail</option><option value="spontanee">Candidatures spontanées</option><option value="adzuna">Adzuna</option></select>
+      <input id="fmin" class="xtra" type="number" min="0" max="100" placeholder="Score min" style="width:100px">
+      <select id="ftri" class="xtra"><option value="score">Tri : score</option><option value="date">Tri : date</option><option value="maj">Tri : dernière modif.</option></select>
+      <div class="grow"></div>
+      <a class="btn sec" href="/api/export.csv">Exporter (Excel)</a>
+    </div>
+    <div class="card hide" id="why" style="margin-bottom:10px"></div>
+    <div class="mut" id="count" style="margin-bottom:6px"></div>
+    <table><thead id="thead"></thead><tbody id="rows"></tbody></table>
+  </section>
+
+  <!-- KANBAN -->
+  <section id="kanban" class="hide"><div style="margin-bottom:10px"><button class="btn sec" onclick="showTab('offres')">← Vue en liste</button></div><div class="kanban" id="kb"></div></section>
+
+  <!-- PROFIL -->
+  <section id="profil" class="hide">
+    <div class="card" style="margin-bottom:12px"><button class="btn" onclick="openWizard()">Refaire le questionnaire (métiers, zone, CV, exclusions…)</button></div>
+    <div class="card">
+      <b>CV</b> <span id="cvstate" class="mut"></span>
+      <p class="mut">Importe ton CV au format PDF (texte, pas scanné). JobPilot en extrait un profil structuré (avec ou sans IA).</p>
+      <input type="file" id="cvfile" accept="application/pdf"> <button class="btn" onclick="uploadCV()">Importer</button>
+      <div style="margin-top:14px"><b>CV adaptés au poste</b> <span class="mut">(facultatif) — JobPilot joint automatiquement le plus adapté à l'intitulé de l'offre, sinon ton CV principal.</span>
+        <div id="cvvar" style="margin-top:8px;display:grid;gap:6px"></div></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <b>Profil extrait du CV</b> <span class="mut">— vérifie et corrige ici si la lecture du CV s'est trompée (nom, prénom, expériences…). C'est ce qui sert à remplir les candidatures.</span>
+      <div id="profedit" style="margin-top:10px"></div>
+      <br><button class="btn" onclick="saveProfileEdit()">Enregistrer le profil</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <b>Fiche réponses types</b>
+      <p class="mut">Réponses utilisées pour remplir les formulaires de candidature (phases suivantes).</p>
+      <div class="form" id="answers"></div>
+      <br><button class="btn" onclick="saveAnswers()">Enregistrer</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <b>Ta façon d'écrire</b>
+      <p class="mut">Colle 1 ou 2 textes que tu as écrits toi-même (un e-mail pro, un message…). Les lettres imiteront ton style.</p>
+      <textarea id="style" style="width:100%;min-height:140px"></textarea><br><br>
+      <button class="btn" onclick="saveAnswers()">Enregistrer</button>
+    </div>
+  </section>
+
+  <!-- CRITERES -->
+  <section id="criteres" class="hide">
+    <div class="card">
+      <div class="form" id="critform"></div>
+      <br><button class="btn" onclick="saveCriteria()">Enregistrer</button>
+      <button class="btn sec" onclick="rescore()">Réanalyser les offres avec ces critères</button>
+    </div>
+  </section>
+  <!-- PROBLEMES -->
+  <section id="problemes" class="hide">
+    <div class="card">
+      <b>Problèmes rencontrés</b>
+      <p class="mut">Chaque fois que JobPilot n'arrive pas à postuler ou qu'une tâche plante, c'est noté ici (regroupé par type, avec le nombre de fois).
+      Pour les faire corriger : clique sur « Copier le rapport » et colle-le à Claude, ou télécharge le fichier.</p>
+      <div style="margin:10px 0;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="copyReport()">📋 Copier le rapport</button>
+        <a class="btn sec" href="/api/problemes.txt" download="jobpilot-problemes.txt">⬇️ Télécharger le rapport</a>
+        <button class="btn sec" onclick="loadProblemes()">↻ Actualiser</button>
+        <button class="btn sec" onclick="api('/api/sante/lancer',{method:'POST'}).then(r=>toast(r.message))">🩺 Contrôler les sites maintenant</button>
+        <div class="grow"></div>
+        <button class="btn sec" onclick="clearProblemes()">Vider la liste (bugs corrigés)</button>
+      </div>
+      <div class="alert" id="pb-sante" style="margin:6px 0 10px"></div>
+      <div class="mut" id="pb-count"></div>
+      <table><thead><tr><th>Dernière fois</th><th>Problème</th><th>Où</th><th>Détail</th><th>Nombre</th></tr></thead><tbody id="pb-rows"></tbody></table>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section id="journal" class="hide">
+    <div class="card">
+      <b>Journal de JobPilot</b> <span class="mut">(les 200 dernières lignes, la plus récente en bas)</span>
+      <div style="margin:10px 0"><button class="btn" onclick="ftNow()">Lancer une candidature France Travail maintenant</button> <button class="btn sec" onclick="loadJournal()">Actualiser</button></div>
+      <div id="ftnow" class="alert hide"></div>
+      <pre id="logbox" style="white-space:pre-wrap;font-size:12px;max-height:65vh;overflow:auto;background:#111;color:#ddd;padding:12px;border-radius:8px"></pre>
+    </div>
+  </section>
+
+  <!-- REGLAGES -->
+  <section id="entretiens" class="hide">
+    <p class="mut">Les entretiens et tests proposés par les recruteurs, repérés automatiquement dans ta boîte mail.</p>
+    <table><thead><tr><th>Quand</th><th>Entreprise / poste</th><th>Contact</th><th>Lien ou lieu</th><th>À faire</th></tr></thead><tbody id="ent-body"></tbody></table>
+  </section>
+
+  <section id="comptes" class="hide">
+    <p class="mut">Connecte-toi une fois à chaque site : JobPilot garde la session et postule ensuite tout seul. Tu tapes toi-même tes mots de passe dans la fenêtre qui s'ouvre.</p>
+    <div style="margin-bottom:8px"><button class="btn" onclick="verifCompte('tous', this)">Tout vérifier</button> <span class="mut">(environ une minute, sans ouvrir de fenêtre)</span></div>
+    <table><thead><tr><th>Site</th><th>État</th><th>Dernière candidature</th><th></th></tr></thead><tbody id="cpt-body"></tbody></table>
+    <div class="card" id="claude-card" style="margin-top:16px"><b>🤖 Claude (facultatif)</b>
+      <p class="mut">JobPilot marche <b>sans Claude</b>. Avec Claude, il remplit en plus les formulaires inhabituels, trouve l'e-mail des entreprises pour les candidatures spontanées et peut écrire des lettres plus personnalisées.</p>
+      <div id="claude-state" style="margin:6px 0 10px"></div>
+      <div class="grid2">
+        <div><b>Option 1 — Abonnement Claude (Pro ou Max)</b>
+          <p class="mut">Pour ceux qui paient déjà Claude. JobPilot installe « Claude Code » (le programme officiel d'Anthropic) puis ouvre la connexion à ton compte Claude dans le navigateur.</p>
+          <button class="btn" onclick="claudeInstall()" id="claude-inst">Installer / connecter Claude Code</button></div>
+        <div><b>Option 2 — Clé API Anthropic</b>
+          <p class="mut">Paiement à l'usage sur <a href="https://console.anthropic.com/settings/keys" target="_blank">console.anthropic.com</a> → « Create Key ». Colle la clé ici (elle commence par sk-ant-).</p>
+          <input id="claude-key" type="password" placeholder="sk-ant-..." style="width:100%"><br>
+          <button class="btn sec" style="margin-top:6px" onclick="claudeKey()">Enregistrer la clé</button></div>
+      </div>
+      <div style="margin-top:10px"><button class="btn sec" onclick="claudeTest()">Tester Claude</button>
+        <button class="btn sec" onclick="claudeMode('none')">Ne pas utiliser Claude</button>
+        <button class="btn sec" onclick="claudeMode('auto')">Utiliser Claude s'il est relié</button></div>
+    </div>
+    <h3 style="margin-top:20px">Résultats par site de recrutement</h3>
+    <p class="mut">JobPilot apprend quels sites acceptent ses candidatures : il passe d'abord par ceux qui marchent et ne retente qu'une fois par semaine ceux qui échouent toujours.</p>
+    <table><thead><tr><th>Site</th><th>Envoyées</th><th>Échecs</th><th>Détail</th><th>Dernier essai</th></tr></thead><tbody id="sst-body"></tbody></table>
+  </section>
+
+  <section id="reglages" class="hide">
+    <div class="card" style="margin-bottom:12px"><b>Outils</b> <span class="mut">(JobPilot fait tout cela tout seul ; ces boutons servent seulement à forcer une action)</span><br><br>
+      <button class="btn sec" onclick="runCollect(1)" id="runbtn">Chercher des offres maintenant</button>
+      <button class="btn sec" onclick="runCollect(7)">Chercher sur 7 jours</button>
+      <button class="btn sec" onclick="runLetters()">Rédiger les lettres en attente</button> <span id="runstate" class="mut"></span></div>
+    <div class="card" style="margin-bottom:12px"><b>Mises à jour</b> <span class="mut" id="vers"></span><br>
+      <span class="mut">JobPilot vérifie toutes les heures s'il existe une nouvelle version et te propose de l'installer en un clic.</span><br><br>
+      <button class="btn sec" onclick="window._forceUpd=true; checkUpdate().then(()=>toast('Vérification faite.'))">Vérifier maintenant</button></div>
+    <div class="card" style="margin-bottom:12px"><b>💾 Sauvegardes</b>
+      <p class="mut">Tes candidatures et réponses sont sauvegardées chaque nuit (les 7 dernières copies sont gardées). En cas de souci, tu peux revenir à une sauvegarde : JobPilot redémarre dessus, et la version actuelle est gardée à part.</p>
+      <div id="bk-list" class="mut"></div>
+      <button class="btn sec" onclick="api('/api/sauvegardes',{method:'POST'}).then(r=>{toast('Sauvegarde faite : '+r.nom); loadBackups();})">Sauvegarder maintenant</button></div>
+    <div class="card" style="margin-bottom:12px" id="phone-card"><b>📱 Suivre sur mon téléphone</b>
+      <p class="mut">Une icône JobPilot sur l'écran d'accueil du téléphone, en direct : ce qu'il fait, les candidatures, les entretiens, et un bouton pause.</p>
+      <div id="phone-lan"></div>
+      <div class="grid2" style="margin-top:10px">
+        <div><b>À la maison (même Wi-Fi)</b><div id="phone-qr-lan" class="mut"></div></div>
+        <div><b>Partout, même en 4G (avec Tailscale, gratuit)</b>
+          <ol class="mut" style="padding-left:18px;margin:6px 0">
+            <li>Sur ce PC : installe <a href="https://tailscale.com/download/windows" target="_blank">Tailscale</a> et connecte-toi (compte Google, Apple ou Microsoft).</li>
+            <li>Sur l'iPhone : installe l'app <b>Tailscale</b> (App Store) et connecte-toi avec <b>le même compte</b>.</li>
+            <li>Reviens ici : un second QR code apparaît. Scanne-le avec l'appareil photo, ouvre dans Safari, puis Partager → « Sur l'écran d'accueil ».</li>
+          </ol>
+          <div id="phone-qr-partout" class="mut"></div></div>
+      </div>
+      <p class="mut" style="margin-top:8px">Sécurité : le téléphone ne peut que consulter et mettre en pause, et seulement avec le code secret du QR code. Avec Tailscale, rien n'est visible sur internet : seuls tes appareils connectés à ton compte peuvent joindre le PC.</p>
+    </div>
+    <div class="card"><b>État de la configuration</b><div id="checklist" style="margin-top:8px"></div></div>
+
+    <div class="card" style="margin-top:12px">
+      <h3 style="margin-top:0">1. Claude</h3>
+      <p class="mut"><b>Facultatif.</b> JobPilot fonctionne entièrement sans IA (lettres par modèle, lecture du CV et des réponses par règles). Si Claude Code est installé ou si tu colles une clé API Anthropic, il s'en sert en plus pour les formulaires compliqués et des lettres plus personnalisées.</p>
+      <div class="form">
+        <label>Mode</label><select data-s="LLM_BACKEND"><option value="auto">Automatique</option><option value="claude_code">Abonnement Claude (Claude Code)</option><option value="api">Clé API Anthropic</option><option value="none">Sans IA (règles uniquement)</option></select>
+        <label>Clé API (facultatif)</label><input data-s="ANTHROPIC_API_KEY" placeholder="sk-ant-…">
+      </div><br><button class="btn sec" onclick="saveAndTest('claude')">Enregistrer et tester</button> <span class="res" id="r-claude"></span>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3 style="margin-top:0">2. Ta boîte e-mail (envoi des candidatures et lecture des réponses)</h3>
+      <p class="mut">Ce n'est <b>pas</b> la même chose que « Mes comptes » : ici JobPilot a besoin d'un accès à ta boîte mail pour envoyer les candidatures par e-mail et lire les réponses des recruteurs. Il faut un <b>mot de passe d'application</b>, pas ton mot de passe habituel.</p>
+      <ol class="mut" style="padding-left:18px">
+        <li><b>Gmail (recommandé)</b> : active la <a href="https://myaccount.google.com/signinoptions/twosv" target="_blank">validation en 2 étapes</a>, puis crée un mot de passe d'application sur <a href="https://myaccount.google.com/apppasswords" target="_blank">myaccount.google.com/apppasswords</a> (nom : JobPilot). Colle les 16 lettres ci-dessous.</li>
+        <li><b>Yahoo, Orange, Free, SFR, La Poste, iCloud</b> : crée aussi un mot de passe d'application (ou « mot de passe tiers ») dans les réglages de sécurité de ta messagerie.</li>
+        <li><b>Hotmail / Outlook / Live</b> : Microsoft ne l'autorise plus. Utilise une adresse Gmail pour JobPilot.</li>
+      </ol>
+      <div class="form">
+        <label>Adresse e-mail</label><input data-s="EMAIL_ADDRESS" placeholder="prenom.nom@gmail.com">
+        <label>Mot de passe d'application</label><input data-s="EMAIL_APP_PASSWORD" placeholder="abcd efgh ijkl mnop">
+      </div>
+      <details style="margin-top:8px"><summary class="mut">Messagerie non reconnue ? Serveurs (avancé)</summary>
+        <div class="form" style="margin-top:6px">
+          <label>Serveur d'envoi (SMTP)</label><input data-s="SMTP_HOST" placeholder="smtp.exemple.fr">
+          <label>Port d'envoi</label><input data-s="SMTP_PORT" placeholder="465">
+          <label>Serveur de lecture (IMAP)</label><input data-s="IMAP_HOST" placeholder="imap.exemple.fr">
+        </div></details>
+      <br><button class="btn sec" onclick="saveAndTest('email')">Enregistrer et tester</button> <span class="res" id="r-email"></span>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3 style="margin-top:0">3. Sources d'offres</h3>
+      <p class="mut"><b>France Travail</b> : JobPilot lit directement le site public francetravail.fr (des centaines de nouvelles offres par jour). Aucune configuration nécessaire.</p>
+      <button class="btn sec" onclick="saveAndTest('france_travail')">Tester France Travail</button> <span class="res" id="r-france_travail"></span>
+      <p class="mut" style="margin-top:14px">Adzuna (facultatif, payant au-delà de 25 recherches d'essai).</p>
+      <div class="form">
+        <label>Adzuna – App ID</label><input data-s="ADZUNA_APP_ID">
+        <label>Adzuna – App Key</label><input data-s="ADZUNA_APP_KEY">
+      </div><br><button class="btn sec" onclick="saveAndTest('adzuna')">Enregistrer et tester</button> <span class="res" id="r-adzuna"></span>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3 style="margin-top:0">3 bis. Candidature automatique sur France Travail</h3>
+      <p class="mut">Environ 8 offres sur 10 se postulent avec le bouton « Postuler » de France Travail. JobPilot s'y connecte avec ton compte candidat (identifiant à 11 chiffres reçu par e-mail) et envoie ton CV et ta lettre tout seul.</p>
+      <div class="form">
+        <label>Identifiant France Travail</label><input data-s="FT_IDENTIFIANT" placeholder="10544623825">
+        <label>Mot de passe France Travail</label><input data-s="FT_PASSWORD" type="password">
+        <label>Envoi automatique</label><select data-s="FT_AUTO"><option value="1">Activé</option><option value="0">Désactivé</option></select>
+        <label>Plafond France Travail / jour<div class="mut">montée progressive : 60 la 1re semaine, +20/semaine</div></label><input data-s="FT_MAX_DAY" type="number">
+        <label>Une candidature France Travail toutes les</label><select data-s="FT_INTERVAL_MIN"><option value="3">3 minutes</option><option value="4">4 minutes (conseillé)</option><option value="5">5 minutes</option><option value="8">8 minutes</option></select>
+        <label>Horaires France Travail</label><input data-s="FT_HOURS" placeholder="08:00-20:00">
+        <label>Navigateur invisible</label><select data-s="FT_HEADLESS"><option value="1">Oui (en arrière-plan)</option><option value="0">Non (voir la fenêtre, pour vérifier)</option></select>
+      </div><br><button class="btn sec" onclick="saveAndTest('ft_login')">Enregistrer et tester la connexion</button> <span class="res" id="r-ft_login"></span>
+      <p class="mut" style="margin-top:10px">Si le test échoue (code de vérification, captcha) : ce bouton ouvre une fenêtre où tu te connectes une fois à la main. JobPilot garde ensuite la connexion.</p>
+      <button class="btn sec" onclick="saveAndTest('ft_connect')">Me connecter à France Travail (fenêtre)</button> <span class="res" id="r-ft_connect"></span>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3 style="margin-top:0">3 ter. Candidatures spontanées et sites des recruteurs</h3>
+      <p class="mut">JobPilot parcourt l'annuaire officiel des entreprises (dans les secteurs et départements choisis dans le questionnaire), cherche l'adresse e-mail de recrutement publiée sur leur site et envoie une candidature spontanée personnalisée. Une même entreprise n'est contactée qu'une fois.</p>
+      <div class="form">
+        <label>Candidatures spontanées</label><select data-s="SPONT_AUTO"><option value="1">Activées</option><option value="0">Désactivées</option></select>
+        <label>Spontanées / jour (max)</label><input data-s="SPONT_MAX_DAY" type="number">
+        <label>Agent sites recruteurs</label><select data-s="SITE_AUTO"><option value="1">Activé</option><option value="0">Désactivé</option></select>
+        <label>Sites recruteurs / jour (max)</label><input data-s="SITE_MAX_DAY" type="number">
+        <label>Offres HelloWork</label><select data-s="HELLOWORK_AUTO"><option value="1">Collectées</option><option value="0">Non</option></select>
+        <label>Lettres rédigées par Claude</label><select data-s="LETTER_IA"><option value="0">Non (lettre type, n'utilise pas Claude)</option><option value="1">Oui (plus personnalisé, consomme Claude)</option></select>
+        <label>Aide Claude pour formulaires / jour</label><input data-s="SITE_AI_MAX_DAY" type="number">
+        <label>Recherches d'e-mails spontanées / jour</label><input data-s="SPONT_SEARCH_MAX_DAY" type="number">
+        <label>Offres Meteojob</label><select data-s="METEOJOB_AUTO"><option value="1">Collectées</option><option value="0">Non</option></select>
+        <label>Offres APEC (cadres)</label><select data-s="APEC_AUTO"><option value="1">Collectées</option><option value="0">Non</option></select>
+      </div><br><button class="btn" onclick="saveSettings().then(()=>toast('Réglages enregistrés'))">Enregistrer</button>
+      <p class="mut" style="margin-top:14px">HelloWork et Meteojob demandent d'être connecté pour postuler.</p>
+      <div class="form">
+        <label>Sites à ne pas utiliser</label><input data-s="SITE_SKIP_DOMAINS">
+      </div><br><button class="btn" onclick="saveSettings().then(()=>toast('Réglages enregistrés'))">Enregistrer</button>
+      <p class="mut" style="margin-top:14px">Ce bouton ouvre une fenêtre HelloWork + Meteojob : connecte-toi sur les deux en laissant « Rester connecté·e » coché, puis ferme la fenêtre. À refaire seulement si JobPilot te prévient d'une déconnexion.</p>
+      <button class="btn sec" onclick="saveAndTest('sites_connect')">Connexion aux sites d'emploi (fenêtre)</button> <span class="res" id="r-sites_connect"></span>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3 style="margin-top:0">4. Notifications sur ton téléphone (facultatif)</h3>
+      <p class="mut">Dans Telegram, écris à <b>@BotFather</b> → /newbot → copie le jeton. Envoie ensuite « bonjour » à ton nouveau bot, puis clique sur « Connecter ».</p>
+      <div class="form"><label>Jeton du bot</label><input data-s="TELEGRAM_BOT_TOKEN"></div>
+      <br><button class="btn sec" onclick="saveAndTest('telegram_chat')">Connecter</button> <span class="res" id="r-telegram_chat"></span>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3 style="margin-top:0">5. Rythme d'envoi</h3>
+      <div class="form">
+        <label>Tri des offres par Claude</label><select data-s="SKIP_SCORING"><option value="0">Activé (seulement les offres qui collent au CV)</option><option value="1">Désactivé (postuler à toutes les offres de tes métiers)</option></select>
+        <label>Envoi automatique des e-mails</label><select data-s="AUTO_SEND"><option value="1">Activé</option><option value="0">Désactivé</option></select>
+        <label>E-mails / jour la 1re semaine</label><input data-s="RAMP_START" type="number">
+        <label>+ par semaine</label><input data-s="RAMP_STEP" type="number">
+        <label>Plafond par jour</label><input data-s="MAX_EMAILS_DAY" type="number">
+        <label>Plage horaire d'envoi</label><input data-s="SEND_HOURS" placeholder="08:30-18:30" title="Exemples : 08:00-20:00 · 8h-22h · 00:00-23:59 (24 h/24)">
+        <label>Jours ouvrés uniquement</label><select data-s="SEND_WEEKDAYS_ONLY"><option value="1">Oui (lundi au vendredi)</option><option value="0">Non (aussi le week-end)</option></select>
+        <span></span><span class="mut">Exemples : <b>08:00-20:00</b>, <b>8h-22h</b>, ou <b>00:00-23:59</b> pour postuler 24 h/24. N'oublie pas « Enregistrer ».</span>
+        <label>Lettres rédigées par passage</label><input data-s="LETTERS_PER_RUN" type="number">
+        <label>Relance après (jours)</label><input data-s="FOLLOWUP_DAYS" type="number">
+        <label>Heures de collecte</label><input data-s="COLLECT_TIMES" placeholder="08:00,13:00,18:00">
+        <label>Heure du récap</label><input data-s="RECAP_TIME" placeholder="19:00">
+      </div><br><button class="btn" onclick="saveSettings().then(()=>toast('Réglages enregistrés'))">Enregistrer</button>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3 style="margin-top:0">Arrêter JobPilot</h3>
+      <p class="mut">Fermer la fenêtre ne coupe pas JobPilot : il continue de chercher, d'envoyer et de lire les réponses en arrière-plan, et redémarre tout seul avec Windows. Ce bouton l'arrête complètement jusqu'au prochain lancement.</p>
+      <button class="btn sec" onclick="if(confirm('Arrêter complètement JobPilot ?')) api('/api/quit',{method:'POST'}).then(()=>document.body.innerHTML='<p style=&quot;padding:40px&quot;>JobPilot est arrêté. Relance-le depuis son icône.</p>')">Arrêter JobPilot</button>
+    </div>
+  </section>
+</main>
+
+<div id="drawer"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const api = async (url, opt={}) => { const r = await fetch(url, opt); if(!r.ok){ const t = await r.text(); throw new Error(t); } return r.json(); };
+const esc = s => (s ?? '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast = m => { const t=$('#toast'); t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none',3500); };
+const scoreCls = s => s==null ? '' : s>=65 ? 's-hi' : s>=50 ? 's-md' : 's-lo';
+const fdate = d => d ? new Date(d).toLocaleDateString('fr-FR') : '';
+let STATUTS = [], criteria = null, profile = null;
+
+const LOADERS = {problemes:loadProblemes, accueil:loadHome, offres:loadOffers, kanban:loadKanban, profil:loadProfile, criteres:loadCriteria,
+  reglages:loadSettings, journal:loadJournal, entretiens:loadEntretiens, comptes:loadComptes};
+const SETTINGS = ['profil','criteres','reglages','problemes','journal'];
+setTimeout(()=>api('/api/problemes').then(d=>{ $('#nb-pb').textContent = d.items.length ? '('+d.items.length+')' : ''; }).catch(()=>{}), 1500);
+function showTab(tab, navTab){
+  navTab = navTab || (SETTINGS.includes(tab) ? 'profil' : tab);
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on', x.dataset.tab===navTab));
+  document.querySelectorAll('main section').forEach(x=>x.classList.toggle('hide', x.id!==tab));
+  $('#subnav').classList.toggle('hide', !SETTINGS.includes(tab));
+  document.querySelectorAll('#subnav button').forEach(x=>x.classList.toggle('on', x.dataset.sub===tab));
+  (LOADERS[tab]||(()=>{}))();
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.querySelectorAll('#subnav button').forEach(b => b.onclick = () => showTab(b.dataset.sub));
+
+let HOME = null;
+async function loadHome(){
+  let h; try{ h = await api('/api/home'); }catch(e){ return; }
+  HOME = h; paintState(h);
+  const nf = n => Number(n || 0).toLocaleString('fr-FR');
+  $('#k-today').textContent = nf(h.aujourdhui); $('#k-new').textContent = nf(h.trouvees_jour);
+  $('#k-canaux').textContent = Object.entries(h.canaux).map(([k,v])=>`${v} ${k}`).join(' · ');
+  $('#k-totals').innerHTML = [['candidatures au total', nf(h.total)], ['candidatures sur 7 jours', nf(h.par_jour.reduce((a,x)=>a+x.n,0))],
+    ['vraies réponses (sans les accusés automatiques)', `${nf(h.reponses)} <span class="mut">(${String(h.taux_reponse).replace('.',',')} %)</span>`],
+    ['entretiens, tests ou propositions', nf(h.entretiens)], ['refus', nf(h.refus)]]
+    .map(([l,v])=>`<li><span>${l}</span><b>${v}</b></li>`).join('');
+  $('#k-eff').innerHTML = (h.efficacite||[]).map(x=>`<tr><td>${esc(x.canal)}</td><td>${nf(x.envoyees)}</td><td>${nf(x.reponses)} <span class="mut">(${String(x.taux).replace('.',',')} %)</span></td><td>${nf(x.entretiens)}</td></tr>`).join('');
+  $('#k-hours').textContent = h.horaires; $('#k-file').textContent = nf(h.en_file); $('#k-main').textContent = nf(h.a_la_main);
+  const max = Math.max(1, ...h.par_jour.map(x=>x.n));
+  const J = ['dim','lun','mar','mer','jeu','ven','sam'];
+  $('#bars').innerHTML = h.par_jour.map(x=>`<div style="height:${100*x.n/max}%" title="${x.n} candidature(s)"><span>${J[new Date(x.jour).getDay()]} ${x.n}</span></div>`).join('');
+  $('#todo-card').classList.toggle('hide', !h.a_faire.length);
+  $('#todo').innerHTML = h.a_faire.map(t=>`<div class="todo"><span>${esc(t.texte)}</span><button class="btn sec" onclick="doTodo('${t.action}')">${esc(t.bouton)}</button></div>`).join('');
+  const hm = d => { const x = new Date(d), today = new Date().toDateString()===x.toDateString();
+    return (today ? "aujourd'hui" : x.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})) + ' ' + x.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); };
+  $('#feed').innerHTML = h.fil.length ? h.fil.map(e=>`<li class="${e.type}"><span class="h">${hm(e.date)}</span><div style="cursor:${e.offre?'pointer':'default'}" ${e.offre?`onclick="openOffer(${e.offre})"`:''}><b>${esc(e.titre)}</b><span class="d">${esc(e.detail)}</span></div></li>`).join('')
+    : '<li class="mut">Rien pour l\'instant : les premières candidatures apparaîtront ici.</li>';
+}
+function paintState(h){
+  const titres = {travail:'JobPilot travaille', attente:'JobPilot est actif', pause:'JobPilot est en pause'};
+  $('#hero').className = 'card hero ' + h.etat; $('#hstate').className = 'hstate ' + h.etat;
+  $('#hero-t').textContent = titres[h.etat] || 'JobPilot';
+  $('#hero-p').textContent = h.texte; $('#hstate-t').textContent = titres[h.etat];
+  $('#hstate').title = h.texte;
+  for(const id of ['#pausebtn','#pausebtn2']){ const b=$(id); b.textContent = h.paused ? '▶ Reprendre' : '⏸ Mettre en pause'; b.classList.toggle('reprendre', h.paused); }
+}
+async function togglePause(){
+  const want = !(HOME && HOME.paused);
+  if(want && !confirm('Mettre JobPilot en pause ? Plus aucune candidature ne partira tant que tu ne cliques pas sur « Reprendre ». (Il continue de lire les réponses des recruteurs.)')) return;
+  const r = await api('/api/pause',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({paused:want})});
+  toast(r.message); loadHome();
+}
+async function doTodo(a){
+  if(a === 'run'){ const r = await api('/api/run?days=7',{method:'POST'}); toast(r.ok ? 'Recherche lancée : les offres arrivent dans quelques minutes.' : r.message); loadHome(); return; }
+  const [k,v] = a.split(':');
+  if(k==='compte'){ showTab('comptes'); connectCompte(v); } else showTab(v==='parametres' ? 'reglages' : v);
+}
+setInterval(()=>{ if(!document.hidden) api('/api/home').then(h=>{ HOME=h; paintState(h); if(!$('#accueil').classList.contains('hide')) loadHome(); }).catch(()=>{}); }, 15000);
+
+let VUE='envoyees';
+const BADGE={"Postulé":["Envoyée – en attente de réponse","b-envoi"],"Relancé":["Relancée","b-envoi"],"Vu":["Reçue (accusé automatique)","b-vu"],
+ "Entretien planifié":["Entretien !","b-ok"],"Test":["Test à faire","b-ok"],"Proposition":["Proposition !","b-ok"],"Accepté":["Acceptée","b-ok"],
+ "Refusé":["Refusée","b-ko"],"Sans réponse":["Sans réponse","b-wait"],"Action requise":["À faire à la main","b-warn"],"Échec envoi":["Échec d'envoi","b-ko"],
+ "En file":["En attente d'envoi","b-wait"],"Trouvée":["Nouvelle","b-wait"],"À valider":["À analyser","b-wait"],"Ignorée":["Ignorée","b-wait"]};
+const badge = st => { const b = BADGE[st]||[st,'']; return `<span class="badge ${b[1]}">${esc(b[0])}</span>`; };
+const fdt = d => d ? new Date(d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '–';
+document.querySelectorAll('.vtabs button').forEach(b=>b.onclick=()=>{ VUE=b.dataset.v; document.querySelectorAll('.vtabs button').forEach(x=>x.classList.toggle('on',x===b)); $('#fstatut').value=''; loadOffers(); });
+async function loadOffers(){
+  if(!STATUTS.length){ STATUTS = (await api('/api/stats')).statuts; }
+  if($('#fstatut').options.length===1) STATUTS.forEach(s=>$('#fstatut').add(new Option((BADGE[s]||[s])[0],s)));
+  document.querySelectorAll('#offres .xtra').forEach(e=>e.style.display = VUE==='toutes'?'':'none');
+  const q = new URLSearchParams({vue:VUE, q:$('#fq').value, statut:$('#fstatut').value, contrat:$('#fcontrat').value,
+    source: VUE==='toutes'?$('#fsource').value:'', min_score: VUE==='toutes'?($('#fmin').value||0):0, tri: VUE==='toutes'?$('#ftri').value:'maj', limit:300});
+  const d = await api('/api/offers?'+q);
+  $('#why').classList.toggle('hide', VUE!=='attente');
+  if(VUE==='attente') api('/api/file/pourquoi').then(w=>{ $('#why').innerHTML = `<b>Pourquoi ça attend ?</b> <span class="mut">(${w.total} offres prêtes à envoyer sur des sites)</span>
+    <ul style="margin:6px 0 0 18px">${w.lignes.map(x=>`<li><b>${x.n}</b> ${esc(x.texte)}</li>`).join('')}</ul>`; }).catch(()=>{});
+  for(const [k,v] of Object.entries(d.compteurs||{})){ const e=$('#cv-'+k); if(e) e.textContent='('+v+')'; }
+  const lbl = {envoyees:'candidature(s) envoyée(s)', main:'offre(s) à terminer toi-même', attente:"offre(s) en attente d'envoi", toutes:'offre(s)'}[VUE];
+  $('#count').textContent = `${d.total} ${lbl}` + (d.total>300?' — 300 plus récentes affichées':'') + (VUE==='main'?' — clique sur une offre pour ouvrir le site et postuler':'');
+  const poste = o => `<td class="t" onclick="openOffer(${o.id})"><b>${esc(o.titre)}</b><div class="mut">${esc(o.entreprise)||'Entreprise non communiquée'} · ${esc(o.lieu)}${o.contrat?' · '+esc(o.contrat):''}</div></td>`;
+  if(VUE==='envoyees'){
+    $('#thead').innerHTML='<tr><th>Envoyée le</th><th>Poste</th><th>Où</th><th>Où en est-elle ?</th><th>Dernière réponse / prochaine étape</th></tr>';
+    $('#rows').innerHTML = d.items.map(o=>{ const r=o.reponse;
+      const rep = r ? (r.humain ? `<b>${fdt(r.date)} · réponse du recruteur</b><div>${esc(r.resume||r.categorie)}${r.entretien_le?' — <b>entretien le '+esc(r.entretien_le)+'</b>':''}</div>`
+                        : `<span class="mut">${fdt(r.date)} · accusé de réception automatique</span>`)
+                    : (o.prochaine_action?esc(o.prochaine_action):'<span class="mut">Pas encore de réponse</span>');
+      return `<tr><td class="mut">${fdt(o.date_candidature||o.maj_le)}</td>${poste(o)}<td>${esc(o.ou)}</td><td>${badge(o.statut)}</td><td>${rep}</td></tr>`; }).join('') || '<tr><td colspan="5" class="mut">Aucune candidature envoyée pour l’instant.</td></tr>';
+  } else if(VUE==='main'){
+    $('#thead').innerHTML='<tr><th>Score</th><th>Poste</th><th>Pourquoi à la main ?</th><th></th></tr>';
+    $('#rows').innerHTML = d.items.map(o=>`<tr><td><span class="score ${scoreCls(o.score)}">${o.score??'–'}</span></td>${poste(o)}<td>${esc(o.prochaine_action)||'<span class="mut">Le site demande une action (compte, captcha…)</span>'}</td>
+      <td><a class="btn sec" href="${esc(o.url_candidature||o.url)}" target="_blank" rel="noopener">Ouvrir le site</a> <button class="btn sec" onclick="setStatut(${o.id},'Postulé').then(loadOffers)">J'ai postulé</button></td></tr>`).join('') || '<tr><td colspan="4" class="mut">Rien à faire à la main 👍</td></tr>';
+  } else {
+    $('#thead').innerHTML='<tr><th>Score</th><th>Poste</th><th>Publiée</th><th>Statut</th></tr>';
+    $('#rows').innerHTML = d.items.map(o=>`<tr><td><span class="score ${scoreCls(o.score)}">${o.score??'–'}</span></td>${poste(o)}
+      <td class="mut">${fdate(o.date_publication)}</td>
+      <td><select onchange="setStatut(${o.id},this.value)">${STATUTS.map(s=>`<option value="${s}" ${s===o.statut?'selected':''}>${(BADGE[s]||[s])[0]}</option>`).join('')}</select></td></tr>`).join('');
+  }
+}
+async function loadBackups(){
+  const b = await api('/api/sauvegardes');
+  $('#bk-list').innerHTML = b.length ? b.map(x=>`<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><span>${fdt(x.date)} — ${String(x.taille_mo).replace('.',',')} Mo</span>
+    <button class="btn sec" onclick="restoreBackup('${x.nom}')">Revenir à cette sauvegarde</button></div>`).join('') : 'Aucune sauvegarde pour l’instant (la première est faite cette nuit).';
+}
+async function restoreBackup(nom){
+  if(!confirm('Revenir à la sauvegarde du '+nom.slice(9,17)+' ?\n\nJobPilot va redémarrer. Les candidatures faites depuis cette date seront retirées de la liste (la version actuelle est gardée à part).')) return;
+  const r = await api('/api/sauvegardes/restaurer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nom})});
+  toast(r.message);
+}
+async function loadProblemes(){
+  const d = await api('/api/problemes');
+  $('#nb-pb').textContent = d.items.length ? '('+d.items.length+')' : '';
+  const sa = d.sante || {};
+  $('#pb-sante').innerHTML = sa.date ? `<b>Contrôle de nuit du ${fdt(sa.date)} :</b> ${sa.ok ? '✅ tout fonctionne' : '⚠️ anomalies (voir la liste)'}
+    <div class="mut">${[...(sa.sources||[]).map(x=>`${x.ok?'✅':'❌'} offres ${esc(x.source)}`), ...(sa.sites||[]).map(x=>`${x.ok?'✅':'❌'} ${esc(x.site)}`)].join(' · ')}</div>`
+    : 'Le contrôle automatique des sites a lieu chaque nuit vers 5 h (ou avec le bouton ci-dessus).';
+  $('#pb-count').textContent = d.items.length ? `${d.items.length} problème(s) différent(s), ${d.items.reduce((a,x)=>a+(x.nb||1),0)} fois au total` : 'Aucun problème enregistré 👍';
+  $('#pb-rows').innerHTML = d.items.map(x=>`<tr><td class="mut">${fdt(x.dernier)}</td><td><b>${esc(x.titre)}</b></td>
+    <td>${esc(x.site||'—')}${x.url?`<div><a class="mut" href="${esc(x.url)}" target="_blank" rel="noopener">voir la page</a></div>`:''}</td>
+    <td style="max-width:420px">${esc(x.message)}${(x.offres||[]).length?`<div class="mut">offre(s) : ${x.offres.map(i=>`<a href="#" onclick="openOffer(${i});return false">${i}</a>`).join(', ')}</div>`:''}</td>
+    <td><b>${x.nb||1}</b></td></tr>`).join('');
+}
+async function copyReport(){
+  const t = await fetch('/api/problemes.txt').then(r=>r.text());
+  try{ await navigator.clipboard.writeText(t); toast('Rapport copié : colle-le dans ta conversation avec Claude.'); }
+  catch(e){ const w = window.open('', '_blank'); if(w){ w.document.body.innerText = t; } }
+}
+async function clearProblemes(){ if(!confirm('Vider la liste des problèmes ?')) return; await api('/api/problemes/clear',{method:'POST'}); loadProblemes(); }
+async function searchNow(){ const r = await api('/api/run?days=3',{method:'POST'}); toast(r.ok ? 'Recherche lancée : les nouvelles offres arrivent dans quelques minutes.' : r.message); }
+async function quitApp(){
+  if(!confirm("Arrêter complètement JobPilot ?\n\nPlus aucune candidature ne partira tant que tu ne l'as pas relancé (icône JobPilot sur le bureau).")) return;
+  try{ await api('/api/quit',{method:'POST'}); }catch(e){}
+  document.body.innerHTML='<div style="font-family:sans-serif;padding:60px;text-align:center"><h2>JobPilot est arrêté</h2><p>Pour le relancer : double-clique sur l’icône <b>JobPilot</b> du bureau.</p></div>';
+}
+['#fq','#fstatut','#fcontrat','#fsource','#fmin','#ftri'].forEach(id=>$(id).addEventListener(id==='#fq'?'input':'change', ()=>{clearTimeout(window._t); window._t=setTimeout(loadOffers,250);}));
+
+async function setStatut(id, statut){ await api(`/api/offers/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({statut})}); toast('Statut mis à jour'); }
+
+async function openOffer(id){
+  const o = await api(`/api/offers/${id}`);
+  window._curUrl = o.url_candidature || o.url;
+  const pf = JSON.parse(o.points_forts||'[]'), rf = JSON.parse(o.red_flags||'[]');
+  $('#drawer').innerHTML = `<button class="btn sec" onclick="$('#drawer').classList.remove('open')">Fermer</button>
+    <h2>${esc(o.titre)}</h2><p><b>${esc(o.entreprise)||'Entreprise non communiquée'}</b> · ${esc(o.lieu)} · ${esc(o.contrat)} ${o.salaire?'· '+esc(o.salaire):''}</p>
+    <p><span class="score ${scoreCls(o.score)}">${o.score??'–'}</span> ${esc(o.niveau)} — ${esc(o.justification)}</p>
+    ${pf.length?`<p><b>Points forts :</b> ${pf.map(esc).join(' · ')}</p>`:''}${rf.length?`<p><b>Points d'attention :</b> ${rf.map(esc).join(' · ')}</p>`:''}
+    <p><a class="btn" href="${esc(o.url)}" target="_blank" rel="noopener">Voir l'offre</a></p>
+    <div class="form"><label>Statut</label><select id="dstatut">${STATUTS.map(s=>`<option ${s===o.statut?'selected':''}>${s}</option>`).join('')}</select>
+    <label>Canal</label><input id="dcanal" value="${esc(o.canal)}"><label>Prochaine action</label><input id="daction" value="${esc(o.prochaine_action)}">
+    <label>Notes</label><textarea id="dnotes">${esc(o.notes)}</textarea></div><br>
+    <button class="btn" onclick="saveOffer(${o.id})">Enregistrer</button>
+    <h3>Candidature</h3>
+    <div id="dresult" class="alert hide"></div>
+    <div class="form">
+      <label>E-mail du recruteur</label><input id="dmail" value="${esc(o.contact_email)}" placeholder="vide = candidature sur le site">
+      <label>Objet</label><input id="dobj" value="${esc(o.email_objet)}">
+      <label>Message d'accompagnement</label><textarea id="dbody" style="min-height:110px">${esc(o.email_corps)}</textarea>
+      <label>Lettre de motivation</label><textarea id="dlet" style="min-height:260px">${esc(o.lettre)}</textarea>
+      <label>Version courte (formulaires, 1 450 car. max)</label><textarea id="dcourt" maxlength="1450" style="min-height:160px">${esc(o.lettre_courte||'')}</textarea>
+    </div><br>
+    <button class="btn sec" onclick="genLetter(${o.id})">${o.lettre?'Régénérer':'Rédiger'} la lettre</button>
+    ${o.lettre?`<button class="btn sec" onclick="saveLetter(${o.id})">Enregistrer mes modifications</button>
+    <a class="btn sec" href="/api/offers/${o.id}/letter.pdf" target="_blank">Voir le PDF</a>`:''}
+    ${o.lettre && o.contact_email && !o.date_candidature?`<button class="btn" onclick="sendNow(${o.id})">Envoyer maintenant</button>`:''}
+    ${o.lettre && o.mode_candidature==='francetravail' && !o.date_candidature?`<button class="btn" onclick="applyFT(${o.id},0)">Postuler automatiquement sur France Travail</button> <button class="btn sec" onclick="applyFT(${o.id},1)">Simulation (sans envoyer)</button>`:''}
+    ${o.lettre && o.mode_candidature==='site' && !o.date_candidature?`<button class="btn" onclick="applyAgent(${o.id},0)">Postuler automatiquement sur le site</button> <button class="btn sec" onclick="applyAgent(${o.id},1)">Simulation</button>`:''}
+    ${o.lettre && !o.contact_email && !o.date_candidature?`<button class="btn sec" onclick="applySite(${o.id})">${o.mode_candidature==='francetravail'?'Postuler sur France Travail':'Postuler sur le site du recruteur'}</button>`:''}
+    ${o.historique?`<h3>Historique</h3><pre>${esc(o.historique.trim())}</pre>`:''}
+    <h3>Description</h3><pre>${esc(o.description)}</pre>`;
+  $('#drawer').classList.add('open');
+}
+async function saveOffer(id){
+  await api(`/api/offers/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({statut:$('#dstatut').value,canal:$('#dcanal').value,prochaine_action:$('#daction').value,notes:$('#dnotes').value})});
+  toast('Enregistré'); $('#drawer').classList.remove('open'); loadOffers();
+}
+
+async function loadKanban(){
+  if(!STATUTS.length){ STATUTS = (await api('/api/stats')).statuts; }
+  const cols = ['À valider','En file','Postulé','Action requise','Vu','Entretien planifié','Test','Proposition','Accepté','Refusé','Sans réponse','Relancé'];
+  const d = await api('/api/offers?limit=1000&tri=maj&statut='+encodeURIComponent(cols.join(',')));
+  $('#kb').innerHTML = cols.map(c=>{ const it = d.items.filter(o=>o.statut===c);
+    return `<div class="col"><h3>${c} <span class="mut">${it.length}</span></h3>${it.slice(0,80).map(o=>`<div class="kc" onclick="openOffer(${o.id})"><b>${esc(o.entreprise)||'—'}</b><br>${esc(o.titre)}<br><span class="score ${scoreCls(o.score)}">${o.score??'–'}</span> <span class="mut">${esc(o.contrat)}</span></div>`).join('')}</div>`;}).join('');
+}
+
+const ANSWER_LABELS = {fourchette_salariale:'Fourchette salariale (ex. 30-38 k€ brut)',tjm:'TJM freelance',disponibilite:'Disponibilité',preavis:'Préavis',mobilite:'Mobilité',permis_b:'Permis B',vehicule:'Véhicule',teletravail:'Télétravail',droit_travail_france:'Droit de travailler en France',situation_alternance:'Situation alternance (école, admission)',handicap_rqth:'RQTH',comment_connu:'Comment avez-vous connu l\'offre'};
+async function loadProfile(){
+  profile = await api('/api/profile');
+  $('#cvstate').textContent = profile.cv_importe ? '✓ importé' : '— pas encore importé';
+  const a = profile.reponses_types||{};
+  $('#answers').innerHTML = Object.keys(ANSWER_LABELS).map(k=>`<label>${ANSWER_LABELS[k]}</label><input data-k="${k}" value="${esc(a[k])}">`).join('');
+  $('#style').value = profile.exemple_ecriture || '';
+  renderProfileEdit();
+  loadCvVariantes().catch(()=>{});
+}
+const PE_EXP = [['poste','Poste'],['entreprise','Entreprise'],['debut','Début (ex. 09/2021)'],['fin','Fin (vide = en cours)']];
+const PE_FORM = [['diplome','Diplôme'],['etablissement','Établissement'],['annee','Année']];
+function peInput(label, cls, key, val){ return `<label>${label}<input class="${cls}" data-k="${key}" value="${esc(val??'')}"></label>`; }
+function renderProfileEdit(){
+  const p = profile||{}, id = p.identite||{};
+  const civ = id.civilite||'';
+  const exps = (p.experiences&&p.experiences.length) ? p.experiences : [];
+  const forms = (p.formations&&p.formations.length) ? p.formations : [];
+  const lines = a => (a||[]).map(x=>typeof x==='string'?x:Object.values(x||{}).filter(Boolean).join(' — ')).filter(Boolean).join('\n');
+  $('#profedit').innerHTML = `
+    <div class="pe-h">Identité</div>
+    <div class="pe-grid">
+      <label>Civilité<select class="pe-id" data-k="civilite">${['','Monsieur','Madame'].map(c=>`<option value="${c}" ${c===civ?'selected':''}>${c||'Ne pas préciser'}</option>`).join('')}</select></label>
+      ${peInput('Prénom','pe-id','prenom',id.prenom)}${peInput('Nom','pe-id','nom',id.nom)}
+      ${peInput('E-mail','pe-id','email',id.email)}${peInput('Téléphone','pe-id','telephone',id.telephone)}
+      ${peInput('Code postal et ville','pe-id','ville',id.ville)}${peInput('LinkedIn (facultatif)','pe-id','linkedin',id.linkedin)}
+    </div>
+    <div class="pe-grid"><label style="grid-column:1/-1">Titre du profil (ex. Comptable)<input id="pe-titre" value="${esc(p.titre||'')}"></label></div>
+    <div class="pe-block"><label class="mut" style="font-size:13px">Résumé</label><textarea id="pe-resume">${esc(p.resume||'')}</textarea></div>
+    <div class="pe-h">Expériences</div>
+    <div id="pe-exps">${exps.map((e,i)=>peExp(e)).join('')}</div>
+    <button class="btn sec" onclick="$('#pe-exps').insertAdjacentHTML('beforeend', peExp({}))">+ Ajouter une expérience</button>
+    <div class="pe-h">Formations</div>
+    <div id="pe-forms">${forms.map(f=>peForm(f)).join('')}</div>
+    <button class="btn sec" onclick="$('#pe-forms').insertAdjacentHTML('beforeend', peForm({}))">+ Ajouter une formation</button>
+    <div class="pe-grid" style="margin-top:14px">
+      <label>Compétences <span>(une par ligne)</span><textarea id="pe-comp" style="min-height:110px">${esc(lines(p.competences))}</textarea></label>
+      <label>Logiciels <span>(un par ligne)</span><textarea id="pe-log" style="min-height:110px">${esc(lines(p.logiciels))}</textarea></label>
+      <label>Langues <span>(« Anglais — B2 », une par ligne)</span><textarea id="pe-lang" style="min-height:110px">${esc(lines(p.langues))}</textarea></label>
+    </div>`;
+}
+function peExp(e){
+  const m = Array.isArray(e.missions) ? e.missions.filter(Boolean).join('\n') : (e.missions||'');
+  return `<div class="pe-item pe-exp"><div class="pe-grid">${PE_EXP.map(([k,l])=>peInput(l,'pe-f',k,e[k])).join('')}</div>
+    <label class="mut" style="font-size:13px">Missions (une par ligne)</label><textarea class="pe-f" data-k="missions">${esc(m)}</textarea>
+    <div style="text-align:right;margin-top:6px"><button class="btn sec" onclick="this.closest('.pe-item').remove()">Supprimer</button></div></div>`;
+}
+function peForm(f){
+  return `<div class="pe-item pe-form"><div class="pe-grid">${PE_FORM.map(([k,l])=>peInput(l,'pe-f',k,f[k])).join('')}</div>
+    <div style="text-align:right"><button class="btn sec" onclick="this.closest('.pe-item').remove()">Supprimer</button></div></div>`;
+}
+async function saveProfileEdit(){
+  const p = profile;
+  p.identite = Object.assign({}, p.identite||{}, Object.fromEntries([...document.querySelectorAll('.pe-id')].map(i=>[i.dataset.k, i.value.trim()])));
+  p.titre = $('#pe-titre').value.trim(); p.resume = $('#pe-resume').value.trim();
+  const read = sel => [...document.querySelectorAll(sel)].map(it=>Object.fromEntries([...it.querySelectorAll('.pe-f')].map(i=>[i.dataset.k, i.dataset.k==='missions' ? i.value.split('\n').map(x=>x.trim()).filter(Boolean) : i.value.trim()])))
+    .filter(o=>Object.values(o).some(v=>Array.isArray(v)?v.length:v));
+  p.experiences = read('.pe-exp'); p.formations = read('.pe-form');
+  const ls = id => $(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
+  p.competences = ls('#pe-comp'); p.logiciels = ls('#pe-log');
+  p.langues = ls('#pe-lang').map(l=>{ const [a,b] = l.split(/\s+[—–-]\s+|\s*:\s*/); return {langue:(a||'').trim(), niveau:(b||'').trim()}; });
+  if(!p.identite.prenom || !p.identite.nom) return toast('Le prénom et le nom sont obligatoires.');
+  await api('/api/profile?verifie=1',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
+  toast('Profil enregistré : les prochaines candidatures utiliseront ces informations.');
+}
+async function loadCvVariantes(){
+  const v = await api('/api/cv_variantes');
+  $('#cvvar').innerHTML = v.map(x=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="min-width:200px">${esc(x.label)} : ${x.present?'<b>✓ déposé</b>':'<span class="mut">aucun</span>'}</span>
+    <input type="file" accept="application/pdf" id="cvv-${x.type}"> <button class="btn sec" onclick="upCvVar('${x.type}')">Déposer</button>
+    ${x.present?`<button class="btn sec" onclick="api('/api/cv_variantes/${x.type}',{method:'DELETE'}).then(loadCvVariantes)">Retirer</button>`:''}</div>`).join('');
+}
+async function upCvVar(k){
+  const f = $('#cvv-'+k).files[0]; if(!f) return toast('Choisis un fichier PDF');
+  const fd = new FormData(); fd.append('file', f);
+  try{ await api('/api/cv_variantes/'+k,{method:'POST',body:fd}); toast('CV déposé'); loadCvVariantes(); }catch(e){ toast('Erreur : '+e.message.slice(0,150)); }
+}
+async function uploadCV(){
+  const f = $('#cvfile').files[0]; if(!f) return toast('Choisis un fichier PDF');
+  const fd = new FormData(); fd.append('file', f); toast('Analyse du CV en cours…');
+  try{ await api('/api/profile/cv',{method:'POST',body:fd}); await loadProfile();
+    toast('CV importé : vérifie ci-dessous ton nom, prénom et coordonnées, puis « Enregistrer le profil ».');
+    $('#profedit').scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){ toast('Erreur : '+e.message.slice(0,200)); }
+}
+async function saveAnswers(){
+  profile.exemple_ecriture = $('#style').value;
+  profile.reponses_types = Object.fromEntries([...document.querySelectorAll('#answers input')].map(i=>[i.dataset.k,i.value]));
+  await api('/api/profile',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(profile)}); toast('Profil enregistré');
+}
+
+async function loadCriteria(){
+  criteria = await api('/api/criteria');
+  const t = criteria.titres, z = criteria.zone, s = criteria.seuils;
+  const ta = (id,arr)=>`<textarea id="${id}">${esc((arr||[]).join('\n'))}</textarea>`;
+  $('#critform').innerHTML = `
+    <label>Intitulés N1 (priorité)<div class="mut">un par ligne</div></label>${ta('c_n1',t.N1)}
+    <label>Intitulés N2</label>${ta('c_n2',t.N2)}
+    <label>Alternance</label>${ta('c_alt',t.alternance)}
+    <label>Freelance</label>${ta('c_free',t.freelance)}
+    <label>Mots exclus (intitulé)</label>${ta('c_excl',criteria.mots_exclus)}
+    <label>Entreprises blacklistées</label>${ta('c_black',criteria.blacklist_entreprises)}
+    <label>Départements (présentiel)</label><input id="c_dep" value="${esc(z.departements.join(', '))}">
+    <label>Télétravail complet France entière</label><select id="c_tt"><option value="1" ${z.teletravail_france_entiere?'selected':''}>Oui</option><option value="0" ${!z.teletravail_france_entiere?'selected':''}>Non</option></select>
+    <label>Seuil N1 / N2</label><div><input id="c_s1" type="number" value="${s.N1}" style="width:80px"> <input id="c_s2" type="number" value="${s.N2}" style="width:80px"></div>
+    <label>Seuil alternance / freelance</label><div><input id="c_s3" type="number" value="${s.alternance}" style="width:80px"> <input id="c_s4" type="number" value="${s.freelance}" style="width:80px"></div>
+    <label>Règles d'adéquation (pour Claude)</label><textarea id="c_rules" style="min-height:180px">${esc(criteria.regles_adequation)}</textarea>`;
+}
+async function saveCriteria(){
+  const lines = id => $(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
+  Object.assign(criteria.titres,{N1:lines('#c_n1'),N2:lines('#c_n2'),alternance:lines('#c_alt'),freelance:lines('#c_free')});
+  criteria.mots_exclus = lines('#c_excl'); criteria.blacklist_entreprises = lines('#c_black');
+  criteria.zone.departements = $('#c_dep').value.split(',').map(x=>x.trim()).filter(Boolean);
+  criteria.zone.teletravail_france_entiere = $('#c_tt').value==='1';
+  Object.assign(criteria.seuils,{N1:+$('#c_s1').value,N2:+$('#c_s2').value,alternance:+$('#c_s3').value,freelance:+$('#c_s4').value});
+  criteria.regles_adequation = $('#c_rules').value;
+  await api('/api/criteria',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(criteria)}); toast('Critères enregistrés');
+}
+async function genLetter(id){
+  toast('Rédaction en cours (20 à 60 s)…');
+  try{ await api(`/api/offers/${id}/letter`,{method:'POST'}); toast('Lettre prête'); openOffer(id); }catch(e){ toast('Erreur : '+e.message.slice(0,200)); }
+}
+async function saveLetter(id){
+  await api(`/api/offers/${id}/letter`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({contact_email:$('#dmail').value,email_objet:$('#dobj').value,email_corps:$('#dbody').value,lettre:$('#dlet').value,lettre_courte:$('#dcourt').value})});
+  toast('Lettre et PDF mis à jour'); openOffer(id);
+}
+async function sendNow(id){
+  await saveLetter(id);
+  const r = await api(`/api/offers/${id}/send`,{method:'POST'}); toast(r.ok ? 'Candidature envoyée' : 'Non envoyée : '+r.message);
+  if(r.ok){ $('#drawer').classList.remove('open'); loadOffers(); }
+}
+async function applySite(id){
+  const url = window._curUrl;
+  try{ await navigator.clipboard.writeText($('#dlet').value); toast('Lettre copiée : colle-la dans le formulaire du site'); }catch(e){}
+  window.open(url, '_blank');
+  setTimeout(async ()=>{ if(confirm('As-tu envoyé ta candidature sur le site ?')){ await api(`/api/offers/${id}/applied`,{method:'POST'}); $('#drawer').classList.remove('open'); loadOffers(); } }, 1500);
+}
+async function applyFT(id, simu){
+  await saveLetter(id);
+  toast(simu ? 'Simulation en cours (30 à 60 s)…' : 'Envoi en cours sur France Travail (30 à 60 s)…');
+  const r = await api(`/api/offers/${id}/apply_ft?simulation=${simu}`,{method:'POST'});
+  showResult((r.ok?'✅ ':'⚠️ ') + r.message); if(r.ok && !simu){ loadOffers(); }
+}
+async function applyAgent(id, simu){
+  await saveLetter(id);
+  toast('L\'agent remplit le formulaire du recruteur (1 à 4 min)…');
+  const r = await api(`/api/offers/${id}/apply_site?simulation=${simu}`,{method:'POST'});
+  showResult((r.ok?'✅ ':'⚠️ ')+r.message); if(!simu){ loadOffers(); }
+}
+async function loadJournal(){
+  const d = await api('/api/log?lines=200'); const b = $('#logbox');
+  b.textContent = d.lines.join('\n') || '(vide)'; b.scrollTop = b.scrollHeight;
+}
+async function ftNow(){
+  const box = $('#ftnow'); box.classList.remove('hide'); box.textContent = 'Tentative en cours (30 à 90 s)…';
+  const r = await api('/api/ft/run_now',{method:'POST'}); box.textContent = (r.ok?'✅ ':'⚠️ ') + r.message; loadJournal();
+}
+function showResult(msg){ const el = document.getElementById('dresult'); if(el){ el.classList.remove('hide'); el.textContent = msg; } toast(msg); }
+async function runLetters(){ const r = await api('/api/letters/run',{method:'POST'}); toast(r.message); }
+
+async function loadPhone(){
+  let m; try{ m = await api('/api/mobile'); }catch(e){ return; }
+  const qr = (url, ou) => url ? `<img src="/api/mobile/qr.svg?ou=${ou}&${Date.now()}" width="170" height="170" alt="QR code" style="background:#fff;padding:6px;border:1px solid var(--line);border-radius:8px;margin-top:6px"><br><span style="word-break:break-all;font-size:11px">${esc(url)}</span>` : '';
+  if(!m.actif){
+    $('#phone-lan').innerHTML = `<button class="btn" onclick="setPhone(true)">Activer le suivi sur téléphone</button>`;
+    $('#phone-qr-lan').innerHTML = ''; $('#phone-qr-partout').innerHTML = ''; return;
+  }
+  if(!m.pret){ $('#phone-lan').innerHTML = '<span class="mut">Redémarrage en cours…</span>'; return; }
+  $('#phone-lan').innerHTML = `<button class="btn sec" onclick="setPhone(true,true)">Nouveau code secret</button> <button class="btn sec" onclick="setPhone(false)">Désactiver</button>`;
+  $('#phone-qr-lan').innerHTML = qr(m.url, 'maison') || 'PC non relié à un réseau Wi-Fi.';
+  let ts = {}; try{ ts = await api('/api/tailscale'); }catch(e){}
+  $('#phone-qr-partout').innerHTML = m.url_partout ? '✅ Tailscale connecté.' + qr(m.url_partout, 'partout')
+    : (ts.installation === 'en cours' ? '⏳ Installation de Tailscale en cours (accepte la demande de Windows)…'
+      : `<button class="btn" onclick="installTs()">${ts.installe ? 'Connecter Tailscale' : 'Installer Tailscale sur ce PC'}</button>`
+        + (ts.installation === 'échec' ? '<br>L\'installation automatique a échoué : utilise le lien de l\'étape 1.' : ''));
+}
+async function installTs(){
+  const r = await api('/api/tailscale/install',{method:'POST'}); toast(r.message);
+  setTimeout(function w(){ loadPhone(); api('/api/mobile').then(m=>{ if(!m.url_partout) setTimeout(w,10000); }); }, 5000);
+}
+async function setPhone(on, fresh){
+  const r = await api('/api/mobile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({actif:on, nouveau_code:!!fresh})});
+  toast(r.message); $('#phone-lan').innerHTML = '<span class="mut">Redémarrage de JobPilot…</span>';
+  setTimeout(function w(){ api('/api/mobile').then(m=>{ if(m.pret===on || !on) loadPhone(); else setTimeout(w,3000); }).catch(()=>setTimeout(w,3000)); }, 8000);
+}
+async function setTg(t){
+  const r = await api('/api/telegram',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:t})});
+  toast(r.message); loadPhone();
+}
+async function loadSettings(){
+  loadPhone(); loadBackups().catch(()=>{});
+  const v = await api('/api/settings');
+  document.querySelectorAll('[data-s]').forEach(el=>{ el.value = v[el.dataset.s] ?? ''; });
+  const st = await api('/api/setup-status');
+  const item = (ok,label,hint)=>`<div class="chk">${ok?'✅':'⬜'} <span>${label}${!ok&&hint?` <span class="mut">— ${hint}</span>`:''}</span></div>`;
+  $('#checklist').innerHTML = item(st.claude.ok,'Claude',st.claude.message) + item(st.cv,'CV importé','onglet Profil') + item(st.email,'Boîte e-mail','section 2')
+    + item(st.france_travail,'Offres France Travail (site public)') + item(st.ft_candidat,'Candidature automatique France Travail','section 3 bis') + item(st.adzuna,'Adzuna (facultatif)') + item(st.telegram,'Notifications Telegram (facultatif)');
+}
+async function saveSettings(){
+  const data = {}; document.querySelectorAll('[data-s]').forEach(el=>{ data[el.dataset.s] = el.value; });
+  try{ await api('/api/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); }
+  catch(e){ toast('Réglages NON enregistrés : ' + e.message); throw e; }
+  // relecture : ce qui est affiché est bien ce qui est enregistré
+  try{ const back = await api('/api/settings'); if(data.SEND_HOURS !== undefined && back.SEND_HOURS !== data.SEND_HOURS) toast('Attention : l\'horaire n\'a pas été enregistré.'); }catch(e){}
+  loadHome();
+}
+async function saveAndTest(what){
+  const out = $('#r-'+what); out.className='res'; out.textContent='Test en cours…';
+  await saveSettings();
+  try{ const r = await api('/api/settings/test/'+what,{method:'POST'}); out.className='res '+(r.ok?'ok':'ko'); out.textContent=r.message; }
+  catch(e){ out.className='res ko'; out.textContent=e.message.slice(0,200); }
+  loadSettings().then(()=>{ $('#r-'+what).textContent = out.textContent; });
+}
+
+async function rescore(){ const r = await api('/api/rescore',{method:'POST'}); toast(r.message); }
+
+async function runCollect(days){
+  const r = await api('/api/run?days='+days,{method:'POST'}); toast(r.message);
+}
+async function pollState(){
+  try{ const s = await api('/api/state');
+    $('#runstate').textContent = (s.running || s.etape) ? `⏳ ${s.etape} ${s.progress}` : '';
+    $('#runbtn').disabled = s.running;
+    if(window._wasRunning && !s.running){ loadHome(); }
+    window._wasRunning = s.running;
+  }catch(e){}
+}
+
+function agendaLinks(e){
+  const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2})[:h](\d{2})?)?/.exec(e.quand||'');
+  if(!m || !e.mail_id) return '';
+  const p = n => String(n).padStart(2,'0');
+  const y=+m[3], mo=+m[2], d=+m[1], h=+(m[4]||9), mi=+(m[5]||0);
+  const s = `${y}${p(mo)}${p(d)}T${p(h)}${p(mi)}00`, en = `${y}${p(mo)}${p(d)}T${p(h+1)}${p(mi)}00`;
+  const title = encodeURIComponent(`Entretien — ${e.entreprise||''} (${e.poste||''})`);
+  const det = encodeURIComponent([e.resume, e.action, e.contact, e.lien].filter(Boolean).join('\n'));
+  const loc = encodeURIComponent(e.lien || e.lieu || '');
+  const iso = (hh)=>`${y}-${p(mo)}-${p(d)}T${p(hh)}:${p(mi)}:00`;
+  return `<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+    <a class="btn sec" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${s}/${en}&ctz=Europe/Paris&details=${det}&location=${loc}">📅 Google Agenda</a>
+    <a class="btn sec" target="_blank" rel="noopener" href="https://outlook.live.com/calendar/0/deeplink/compose?subject=${title}&startdt=${iso(h)}&enddt=${iso(h+1)}&body=${det}&location=${loc}">📅 Outlook</a>
+    <a class="btn sec" href="/api/entretiens/${e.mail_id}.ics">📅 iPhone / autre (.ics)</a></div>`;
+}
+async function loadEntretiens(){
+  const rows = await api('/api/entretiens');
+  $('#ent-body').innerHTML = rows.length ? rows.map(e=>`<tr>
+    <td><b>${esc(e.quand||'date à confirmer')}</b><div class="mut">${esc(e.type)} · reçu le ${fdate(e.recu)}</div></td>
+    <td class="t" onclick="${e.offre_id?`openOffer(${e.offre_id})`:''}"><b>${esc(e.entreprise)}</b><div>${esc(e.poste)}</div><div class="mut">${esc(e.lieu)}</div></td>
+    <td>${esc(e.contact)}</td>
+    <td>${/^https?:/.test(e.lien||'')?`<a href="${esc(e.lien)}" target="_blank">Rejoindre</a>`:esc(e.lien)}</td>
+    <td>${esc(e.action||e.resume)}${agendaLinks(e)}</td></tr>`).join('') : '<tr><td colspan=5 class="mut">Aucun entretien pour le moment.</td></tr>';
+}
+async function loadComptes(){
+  const rows = await api('/api/comptes');
+  $('#cpt-body').innerHTML = rows.map(c=>`<tr><td><b>${esc(c.nom)}</b></td><td>${esc(c.etat)}</td><td>${c.derniere?fdate(c.derniere):''}</td>
+    <td>${c.key==='ia'?`<button class="btn sec" onclick="document.getElementById('claude-card').scrollIntoView({behavior:'smooth'})">Configurer</button>`:c.key==='mail'?`<button class="btn sec" onclick="showTab('reglages')">Configurer</button>`:
+      `<button class="btn sec" onclick="connectCompte('${c.key}')">Se connecter</button> <button class="btn sec" onclick="verifCompte('${c.key}', this)">Vérifier la connexion</button> ${c.creer?`<a href="${esc(c.creer)}" target="_blank" class="mut">créer un compte</a>`:''}`}</td></tr>`).join('');
+  loadSiteStats();
+}
+const RES = {submitted:'envoyée', need_login:'connexion demandée', captcha:'anti-robot', expired:'expirée', unsupported:'non géré', rejected:'refusé par le site', error:'erreur passagère'};
+async function loadClaude(){
+  let c; try{ c = await api('/api/claude'); }catch(e){ return; }
+  const t = c.test ? `<br>${esc(c.test.message)}` : '';
+  $('#claude-state').innerHTML = c.mode === 'none' ? '⚪ Réglé sur « sans Claude » : JobPilot fonctionne avec ses règles seulement.'
+    : c.disponible ? `🟢 Claude relié (${c.cle_api ? 'clé API' : 'Claude Code'}).` + t
+    : '⚪ Claude n\'est pas relié : JobPilot fonctionne sans lui.' + t;
+  $('#claude-inst').textContent = c.cli ? 'Reconnecter Claude Code' : 'Installer / connecter Claude Code';
+}
+async function claudeInstall(){ const r = await api('/api/claude/install',{method:'POST'}); toast(r.message); $('#claude-state').innerHTML = esc(r.message); }
+async function claudeKey(){ const k = $('#claude-key').value.trim(); if(!k) return; $('#claude-state').textContent = 'Test en cours…';
+  const r = await api('/api/claude/key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cle:k})}); toast(r.message); $('#claude-key').value=''; loadClaude(); }
+async function claudeTest(){ $('#claude-state').textContent = 'Test en cours (jusqu\'à une minute)…'; const r = await api('/api/claude/test',{method:'POST'}); toast(r.message); loadClaude(); }
+async function claudeMode(m){ const r = await api('/api/claude/mode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:m})}); toast(r.message); loadClaude(); }
+async function loadSiteStats(){
+  loadClaude();
+  const rows = await api('/api/sites/stats');
+  $('#sst-body').innerHTML = rows.length ? rows.slice(0,60).map(r=>`<tr><td>${esc(r.site)}</td><td>${r.envoyees}</td><td>${r.echecs}</td>
+    <td class="mut">${Object.entries(r.detail).map(([k,v])=>`${RES[k]||k} : ${v}`).join(' · ')}${r.secondes?` · ~${r.secondes} s par candidature`:''}${r.claude?` · aide de Claude : ${r.claude}`:''}</td><td>${fdate(r.dernier)}</td></tr>`).join('')
+    : '<tr><td colspan=5 class="mut">Pas encore de candidature sur un site.</td></tr>';
+}
+async function verifCompte(k, btn){
+  const old = btn ? btn.textContent : ''; if(btn){ btn.disabled = true; btn.textContent = 'Vérification…'; }
+  try{ const r = await api(`/api/comptes/${k}/verifier`,{method:'POST'}); toast(r.message); }
+  catch(e){ toast('Erreur : ' + e.message); }
+  if(btn){ btn.disabled = false; btn.textContent = old; }
+  loadComptes();
+}
+async function connectCompte(k){
+  toast('Une fenêtre va s\'ouvrir : connecte-toi, puis ferme-la.');
+  try{ const r = await api(`/api/comptes/${k}/connect`,{method:'POST'}); toast(r.message||'Terminé'); }catch(e){ toast('Erreur : '+e.message); }
+  loadComptes();
+}
+
+// ------------------------------------------------ assistant de premier démarrage
+let W = null, wstep = 0;
+const WSTEPS = ['Toi','Ton CV','Ce que tu cherches','Où','Exclusions','Réponses types','Rythme','Récapitulatif'];
+const lines = t => (t||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean);
+async function openWizard(){
+  W = await api('/api/setup'); wstep = 0;
+  if(!document.getElementById('wiz')){ const d=document.createElement('div'); d.id='wiz'; document.body.appendChild(d); }
+  renderWiz();
+}
+function wizCollect(){
+  const v = id => (document.getElementById(id)||{}).value;
+  if(wstep===0){ W.identite = {...W.identite, civilite:v('w-civ'), prenom:v('w-prenom'), nom:v('w-nom'), email:v('w-email'), telephone:v('w-tel'), ville:v('w-ville'), code_postal:v('w-cp')}; }
+  if(wstep===1){ W.experiences = [...document.querySelectorAll('.xp')].map(x=>({poste:x.querySelector('.xp-p').value, entreprise:x.querySelector('.xp-e').value,
+       periode:x.querySelector('.xp-d').value, missions:lines(x.querySelector('.xp-m').value)})).filter(x=>x.poste||x.entreprise);
+     W.formations = lines(v('w-form')); W.logiciels = lines(v('w-log')); }
+  if(wstep===2){ W.metiers = lines(v('w-met')); W.contrats=[...document.querySelectorAll('.w-ct:checked')].map(x=>x.value); }
+  if(wstep===3){ W.departements = lines(v('w-dep')); W.ville = v('w-vref'); W.teletravail = document.getElementById('w-tt').checked; }
+  if(wstep===4){ W.exclus = lines(v('w-exc')); W.entreprises_exclues = lines(v('w-ent'));
+     W.secteurs_choisis=[...document.querySelectorAll('.w-sec:checked')].map(x=>x.value); }
+  if(wstep===5){ W.reponses = {...W.reponses, disponibilite:v('w-dispo'), pretentions:v('w-pret'), mobilite:v('w-mob'), permis:v('w-permis')}; }
+  if(wstep===6){ W.rythme = {...W.rythme, FT_MAX_DAY:v('w-ft'), SITE_MAX_DAY:v('w-site'), MAX_EMAILS_DAY:v('w-mail'), LETTER_IA: document.getElementById('w-ia').checked?'1':'0'}; }
+}
+function renderWiz(){
+  const i = W.identite||{}, r = W.reponses||{}, y = W.rythme||{};
+  const f = (id,label,val,ph='') => `<label>${label}</label><input id="${id}" value="${esc(val)}" placeholder="${esc(ph)}">`;
+  const body = [
+    `<p>Bienvenue ! Quelques questions et JobPilot cherche et postule tout seul pour toi.</p><div class="form">
+      <label>Civilité</label><select id="w-civ"><option value="">Ne pas préciser</option><option ${i.civilite==='Monsieur'?'selected':''}>Monsieur</option><option ${i.civilite==='Madame'?'selected':''}>Madame</option></select>
+      ${f('w-prenom','Prénom',i.prenom)}${f('w-nom','Nom',i.nom)}${f('w-email','E-mail',i.email)}${f('w-tel','Téléphone',i.telephone)}
+      ${f('w-ville','Ville',i.ville)}${f('w-cp','Code postal',i.code_postal)}</div>`,
+    `<p>Envoie ton CV (PDF) : JobPilot le lit et remplit les cases. Vérifie et corrige ce qui ne va pas.</p>
+      <input type="file" id="w-cv" accept=".pdf"> <button class="btn sec" onclick="wizCV()">Lire mon CV</button> <span id="w-cvr" class="mut">${W.cv?'CV déjà enregistré.':''}</span>
+      <h4>Expériences</h4><div id="w-xps">${(W.experiences||[]).map(xpHtml).join('')}</div>
+      <button class="btn sec" onclick="document.getElementById('w-xps').insertAdjacentHTML('beforeend', xpHtml({}))">+ Ajouter une expérience</button>
+      <h4>Formations (une par ligne)</h4><textarea id="w-form">${esc((W.formations||[]).map(x=>typeof x==='string'?x:[x.diplome,x.etablissement||x.ecole,x.annee].filter(Boolean).join(' – ')).join('\n'))}</textarea>
+      <h4>Logiciels / outils (séparés par des virgules)</h4><input id="w-log" style="width:100%" value="${esc((W.logiciels||[]).join(', '))}">`,
+    `<p>Quels postes veux-tu ? Un intitulé par ligne (ex. « comptable », « assistant comptable », « aide-soignant »).</p>
+      <textarea id="w-met">${esc((W.metiers||[]).join('\n'))}</textarea><h4>Contrats</h4><div class="tags">
+      ${['CDI','CDD','Intérim','Alternance','Stage','Freelance','Job étudiant'].map(c=>`<label><input type="checkbox" class="w-ct" value="${c}" ${(W.contrats||['CDI']).includes(c)?'checked':''}>${c}</label>`).join('')}</div>`,
+    `<p>Départements où tu veux travailler (numéros séparés par des virgules, ex. 75, 92, 94).</p><input id="w-dep" style="width:100%" value="${esc((W.departements||[]).join(', '))}">
+      <p>Ville de référence</p><input id="w-vref" value="${esc(W.ville||i.ville||'')}">
+      <p><label><input type="checkbox" id="w-tt" ${W.teletravail?'checked':''}> Accepter aussi le télétravail complet partout en France</label></p>`,
+    `<p>Mots à exclure dans l'intitulé des offres (un par ligne, ex. « expertise », « senior »).</p><textarea id="w-exc">${esc((W.exclus||[]).join('\n'))}</textarea>
+      <p>Entreprises à ne jamais contacter (une par ligne)</p><textarea id="w-ent">${esc((W.entreprises_exclues||[]).join('\n'))}</textarea>
+      <h4>Candidatures spontanées</h4><p class="mut">JobPilot peut écrire aux entreprises de ces secteurs près de chez toi (laisse vide pour ne pas en faire).${W.ia?'':' <b>Cette option a besoin de Claude</b> pour trouver l\'adresse e-mail des entreprises : sans Claude, elle reste en attente.'}</p><div class="tags">
+      ${(W.secteurs||[]).map(s=>`<label><input type="checkbox" class="w-sec" value="${esc(s)}" ${(W.secteurs_choisis||[]).includes(s)?'checked':''}>${esc(s)}</label>`).join('')}</div>`,
+    `<p>Réponses utilisées pour remplir les formulaires (jamais inventées au-delà).</p><div class="form">
+      ${f('w-dispo','Disponibilité',r.disponibilite,'immédiate')}${f('w-pret','Prétentions salariales',r.pretentions,'selon grille / 28-32 k€')}
+      ${f('w-mob','Mobilité',r.mobilite,'Île-de-France')}${f('w-permis','Permis / véhicule',r.permis,'permis B, véhiculé')}</div>`,
+    `<p>Combien de candidatures par jour au maximum ?</p><div class="form">
+      ${f('w-ft','France Travail',y.FT_MAX_DAY||'60')}${f('w-site','Sites (HelloWork, Meteojob…)',y.SITE_MAX_DAY||'60')}${f('w-mail','E-mails',y.MAX_EMAILS_DAY||'40')}</div>
+      <p><label><input type="checkbox" id="w-ia" ${y.LETTER_IA==='1'?'checked':''} ${W.ia?'':'disabled'}> Lettres rédigées par Claude ${W.ia?'':'(Claude non détecté : JobPilot utilisera ses modèles de lettre, ça marche très bien sans)'}</label></p>`,
+    `<p><b>${esc((W.identite||{}).prenom||'')} ${esc((W.identite||{}).nom||'')}</b> — ${esc((W.metiers||[]).join(', '))}</p>
+      <p>Contrats : ${esc((W.contrats||[]).join(', '))} · Départements : ${esc((W.departements||[]).join(', '))}${W.teletravail?' + télétravail':''}</p>
+      <p>${(W.experiences||[]).length} expérience(s) · exclusions : ${esc((W.exclus||[]).join(', ')||'aucune')}</p>
+      <p class="mut">Après validation : va dans « Mes comptes » pour te connecter à France Travail, HelloWork et Meteojob, et dans « Réglages » pour ta boîte mail. Ensuite JobPilot fait tout seul.</p>`,
+  ][wstep];
+  document.getElementById('wiz').innerHTML = `<div class="box"><h2>${WSTEPS[wstep]}</h2>
+    <div class="steps">Étape ${wstep+1} / ${WSTEPS.length}</div>${body}<br><div style="display:flex;gap:8px;justify-content:flex-end">
+    ${W.done?`<button class="btn sec" onclick="document.getElementById('wiz').remove()">Fermer</button>`:''}
+    ${wstep?'<button class="btn sec" onclick="wizNav(-1)">Retour</button>':''}
+    ${wstep<WSTEPS.length-1?'<button class="btn" onclick="wizNav(1)">Suivant</button>':'<button class="btn" onclick="wizSave()">Valider et démarrer</button>'}</div></div>`;
+}
+function xpHtml(x){ return `<div class="xp"><input class="xp-p" placeholder="Poste" value="${esc(x.poste||'')}"> <input class="xp-e" placeholder="Entreprise" value="${esc(x.entreprise||'')}">
+  <input class="xp-d" placeholder="Période" value="${esc(x.periode||x.dates||'')}"> <button class="btn sec" onclick="this.parentNode.remove()">✕</button>
+  <textarea class="xp-m" placeholder="Missions, une par ligne">${esc((x.missions||[]).join('\n'))}</textarea></div>`; }
+function wizNav(d){
+  wizCollect();
+  if(d>0 && wstep===0 && !(W.identite.email && W.identite.nom)){ toast('Nom et e-mail sont nécessaires.'); return; }
+  if(d>0 && wstep===2 && !(W.metiers||[]).length){ toast('Indique au moins un poste.'); return; }
+  wstep += d; renderWiz();
+}
+async function wizCV(){
+  const f = document.getElementById('w-cv').files[0]; if(!f){ toast('Choisis ton CV.'); return; }
+  document.getElementById('w-cvr').textContent = 'Lecture…';
+  const fd = new FormData(); fd.append('file', f);
+  try{ const p = await api('/api/profile/cv',{method:'POST',body:fd});
+    W.experiences = p.experiences||[]; W.formations = p.formations||[]; W.logiciels = p.logiciels||[];
+    W.identite = {...(p.identite||{}), ...Object.fromEntries(Object.entries(W.identite||{}).filter(([k,v])=>v))}; W.cv = true; renderWiz();
+    document.getElementById('w-cvr').textContent = 'CV lu : vérifie les cases ci-dessous.';
+  }catch(e){ document.getElementById('w-cvr').textContent = 'Erreur : '+e.message; }
+}
+async function wizSave(){
+  const r = await api('/api/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    identite:W.identite, experiences:W.experiences, formations:W.formations, logiciels:W.logiciels, reponses:W.reponses,
+    metiers:W.metiers, contrats:W.contrats, departements:W.departements, ville:W.ville, teletravail:W.teletravail,
+    exclus:W.exclus, entreprises_exclues:W.entreprises_exclues, secteurs:W.secteurs_choisis, rythme:W.rythme})});
+  document.getElementById('wiz').remove(); toast(r.message);
+  showTab('comptes');
+}
+api('/api/setup').then(s=>{ if(!s.done) openWizard(); }).catch(()=>{});
+async function checkUpdate(){
+  try{ const u = await api('/api/update' + (window._forceUpd ? '?force=1' : '')); window._forceUpd = false; const d = u.disponible; let b = document.getElementById('updbar');
+    const vv = document.getElementById('vers'); if(vv) vv.textContent = `Version ${u.version}` + (d ? ` — la version ${d.version} est disponible (bandeau en haut).` : ' — à jour.');
+    if(!d){ if(b) b.remove(); return; }
+    if(!b){ b = document.createElement('div'); b.id='updbar'; b.className='alert'; document.querySelector('main').prepend(b); }
+    b.innerHTML = `<b>🎉 Mise à jour disponible : version ${d.version}</b> (tu as la ${u.version})${d.notes ? ' — ' + esc(d.notes) : ''}. Tes données et réglages sont conservés. <button class="btn" onclick="installUpdate()">Installer maintenant</button>`;
+  }catch(e){}
+}
+async function installUpdate(){
+  const r = await api('/api/update/install',{method:'POST'}); toast(r.message);
+  if(r.ok){ document.getElementById('updbar').innerHTML = 'Installation en cours… la page se rechargera toute seule.';
+    setTimeout(function w(){ fetch('/api/update').then(x=>x.json()).then(u=>{ if(!u.disponible) location.reload(); else setTimeout(w,5000); }).catch(()=>setTimeout(w,5000)); }, 20000); }
+}
+checkUpdate(); setInterval(checkUpdate, 10*60*1000);
+setInterval(pollState, 2500);
+loadHome();
+</script>
+</body>
+</html>
