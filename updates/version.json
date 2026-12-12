@@ -1,6 +1,6 @@
 {
- "version": 91,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-91.zip",
- "sha256": "06fcff9ae2849ddfc9d64d645b1d26caccbecb2593c8d58a587caed44b0ca4a8",
- "notes": "Mots exclus respectés aussi entre parenthèses ; sites qui refusent toujours sortis de la file plus vite ; vraies réponses sur l'accueil ; sauvegardes."
+ "version": 92,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-92.zip",
+ "sha256": "f3786e7db282373a9ec975c2e37f9a27ef71651362a42d902c9b8c1fa16721ac",
+ "notes": "Moins de temps perdu : sites à captcha reconnus même en passant par un autre site, créneau HelloWork réservé aux vraies candidatures HelloWork, offres des sites exclus mises de côté, écran « Pourquoi ça attend »."
 }
