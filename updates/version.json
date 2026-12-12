@@ -1,6 +1,6 @@
 {
- "version": 98,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-98.zip",
- "sha256": "dbce0e52abf9c12a619e832104e0511fd1bdc067e27fe9fec208523a3e8fb058",
- "notes": "JobPilot lit les réponses des recruteurs dans ton espace France Travail (refus, candidature retenue, offre clôturée) 4 fois par jour."
+ "version": 99,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-99.zip",
+ "sha256": "e2b2eefcdad30c1fd06f40aa5f16139887e24355614e17afae1f1b376a6c3b18",
+ "notes": "Contrôle de nuit sans fausse alerte ; liste des problèmes nettoyée des anomalies déjà corrigées ; réponses France Travail lues automatiquement."
 }
