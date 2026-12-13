@@ -176,7 +176,7 @@ def test_entretien_ics_et_cv_adapte(tmp_path, monkeypatch):
     monkeypatch.setattr(cvs, "DIR", tmp_path)
     base = tmp_path / "base.pdf"
     assert cvs.cv_for("Gestionnaire de paie H/F", base) == base
-    cvs.save("paie", b"%PDF-1.4 x")
+    (tmp_path / "paie.pdf").write_bytes(b"%PDF-1.4 x")  # ancien CV adapté (v100) : repris tout seul
     assert cvs.cv_for("Gestionnaire de paie H/F", base).name == "paie.pdf"
     assert cvs.cv_for("Comptable général", base) == base
 

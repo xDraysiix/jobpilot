@@ -183,8 +183,18 @@
       <b>CV</b> <span id="cvstate" class="mut"></span>
       <p class="mut">Importe ton CV au format PDF (texte, pas scanné). JobPilot en extrait un profil structuré (avec ou sans IA).</p>
       <input type="file" id="cvfile" accept="application/pdf"> <button class="btn" onclick="uploadCV()">Importer</button>
-      <div style="margin-top:14px"><b>CV adaptés au poste</b> <span class="mut">(facultatif) — JobPilot joint automatiquement le plus adapté à l'intitulé de l'offre, sinon ton CV principal.</span>
-        <div id="cvvar" style="margin-top:8px;display:grid;gap:6px"></div></div>
+      <div style="margin-top:14px"><b>Mes autres CV, avec leur domaine</b> <span class="mut">(facultatif) — ajoute autant de CV que tu veux et écris pour chacun le domaine qui va avec (ex. « comptabilité, fiscalité » ou « logistique, magasinier »). JobPilot joint le CV dont le domaine correspond à l'intitulé de l'offre, sinon ton CV principal ci-dessus.</span>
+        <div id="cvvar" style="margin-top:8px;display:grid;gap:8px"></div>
+        <div style="margin-top:10px;padding:10px;border:1px dashed #bbb;border-radius:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <b>Ajouter un CV :</b>
+          <input type="file" accept="application/pdf" id="cvnew-file">
+          <input type="text" id="cvnew-dom" placeholder="Domaine (ex. comptabilité, paie)" style="min-width:240px">
+          <input type="text" id="cvnew-nom" placeholder="Nom (facultatif)" style="min-width:140px">
+          <button class="btn" onclick="addCv()">Ajouter</button>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="mut">Essayer : quel CV pour l'offre</span>
+          <input type="text" id="cvessai" placeholder="ex. Comptable fournisseurs H/F" style="min-width:220px"> <button class="btn sec" onclick="essaiCv()">Voir</button> <b id="cvessai-r"></b></div>
+      </div>
     </div>
     <div class="card" style="margin-top:12px">
       <b>Profil extrait du CV</b> <span class="mut">— vérifie et corrige ici si la lecture du CV s'est trompée (nom, prénom, expériences…). C'est ce qui sert à remplir les candidatures.</span>
@@ -677,16 +687,35 @@ async function saveProfileEdit(){
   await api('/api/profile?verifie=1',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
   toast('Profil enregistré : les prochaines candidatures utiliseront ces informations.');
 }
+const errMsg = e => { try{ return JSON.parse(e.message).detail || e.message; }catch(_){ return e.message; } };
 async function loadCvVariantes(){
-  const v = await api('/api/cv_variantes');
-  $('#cvvar').innerHTML = v.map(x=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="min-width:200px">${esc(x.label)} : ${x.present?'<b>✓ déposé</b>':'<span class="mut">aucun</span>'}</span>
-    <input type="file" accept="application/pdf" id="cvv-${x.type}"> <button class="btn sec" onclick="upCvVar('${x.type}')">Déposer</button>
-    ${x.present?`<button class="btn sec" onclick="api('/api/cv_variantes/${x.type}',{method:'DELETE'}).then(loadCvVariantes)">Retirer</button>`:''}</div>`).join('');
+  const v = await api('/api/cvs');
+  $('#cvvar').innerHTML = v.length ? v.map(x=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <a href="/api/cvs/${esc(x.id)}.pdf" target="_blank" style="width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">📄 ${esc(x.nom)}</a>
+    <label class="mut">Domaine :</label><input type="text" id="cvd-${esc(x.id)}" value="${esc(x.domaine)}" style="min-width:280px;flex:1">
+    <button class="btn sec" onclick="saveCvDom('${esc(x.id)}')">Enregistrer</button>
+    <button class="btn sec" onclick="delCv('${esc(x.id)}')">Retirer</button></div>`).join('')
+    : '<span class="mut">Aucun autre CV pour l\'instant : ton CV principal est joint à toutes les offres.</span>';
 }
-async function upCvVar(k){
-  const f = $('#cvv-'+k).files[0]; if(!f) return toast('Choisis un fichier PDF');
-  const fd = new FormData(); fd.append('file', f);
-  try{ await api('/api/cv_variantes/'+k,{method:'POST',body:fd}); toast('CV déposé'); loadCvVariantes(); }catch(e){ toast('Erreur : '+e.message.slice(0,150)); }
+async function addCv(){
+  const f = $('#cvnew-file').files[0]; if(!f) return toast('Choisis un fichier PDF');
+  const dom = $('#cvnew-dom').value.trim(); if(!dom) return toast('Écris le domaine de ce CV (ex. comptabilité, logistique)');
+  const fd = new FormData(); fd.append('file', f); fd.append('domaine', dom); fd.append('nom', $('#cvnew-nom').value.trim());
+  try{ await api('/api/cvs',{method:'POST',body:fd}); toast('CV ajouté');
+    $('#cvnew-file').value=''; $('#cvnew-dom').value=''; $('#cvnew-nom').value=''; loadCvVariantes();
+  }catch(e){ toast('Erreur : '+errMsg(e).slice(0,150)); }
+}
+async function saveCvDom(id){
+  try{ await api('/api/cvs/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({domaine:$('#cvd-'+id).value})});
+    toast('Domaine enregistré'); }catch(e){ toast('Erreur : '+errMsg(e).slice(0,150)); }
+}
+async function delCv(id){
+  if(!confirm('Retirer ce CV de JobPilot ?')) return;
+  try{ await api('/api/cvs/'+id,{method:'DELETE'}); toast('CV retiré'); loadCvVariantes(); }catch(e){ toast('Erreur : '+errMsg(e).slice(0,150)); }
+}
+async function essaiCv(){
+  try{ const r = await api('/api/cvs/essai?titre='+encodeURIComponent($('#cvessai').value)); $('#cvessai-r').textContent = '→ '+r.cv; }
+  catch(e){ toast('Erreur : '+errMsg(e).slice(0,150)); }
 }
 async function uploadCV(){
   const f = $('#cvfile').files[0]; if(!f) return toast('Choisis un fichier PDF');

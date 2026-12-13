@@ -11,7 +11,7 @@ from collections import Counter
 from datetime import datetime, timedelta
 
 from apscheduler.schedulers.background import BackgroundScheduler
-from fastapi import Body, FastAPI, File, HTTPException, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from pathlib import Path
 from sqlmodel import col, func, or_, select
@@ -491,28 +491,61 @@ def put_profile(data: dict = Body(...), verifie: int = 0):
     return {"ok": True}
 
 
-@app.get("/api/cv_variantes")
-def cv_variantes():
+@app.get("/api/cvs")
+def cvs_list():
+    """Les CV supplémentaires, chacun avec son domaine (le CV principal reste celui du profil)."""
     from . import cvs
-    have = cvs.available()
-    return [{"type": k, "label": lab, "present": have[k]} for k, (lab, _rx) in cvs.TYPES.items()]
+    return cvs.listing()
 
 
-@app.post("/api/cv_variantes/{kind}")
-async def cv_variante_upload(kind: str, file: UploadFile = File(...)):
+@app.post("/api/cvs")
+async def cvs_add(file: UploadFile = File(...), domaine: str = Form(""), nom: str = Form("")):
     from . import cvs
     try:
-        cvs.save(kind, await file.read())
+        cv_id = cvs.add(await file.read(), domaine, nom or Path(file.filename or "").stem)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True, "id": cv_id}
+
+
+@app.put("/api/cvs/{cv_id}")
+def cvs_update(cv_id: str, data: dict = Body(...)):
+    from . import cvs
+    try:
+        cvs.update(cv_id, domaine=data.get("domaine"), nom=data.get("nom"))
     except ValueError as e:
         raise HTTPException(400, str(e))
     return {"ok": True}
 
 
-@app.delete("/api/cv_variantes/{kind}")
-def cv_variante_delete(kind: str):
+@app.delete("/api/cvs/{cv_id}")
+def cvs_delete(cv_id: str):
     from . import cvs
-    cvs.remove(kind)
+    try:
+        cvs.remove(cv_id)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
     return {"ok": True}
+
+
+@app.get("/api/cvs/{cv_id}.pdf")
+def cvs_file(cv_id: str):
+    from . import cvs
+    try:
+        p = cvs.path_for(cvs._clean_id(cv_id))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if not p.exists():
+        raise HTTPException(404, "CV introuvable")
+    return FileResponse(p, media_type="application/pdf")
+
+
+@app.get("/api/cvs/essai")
+def cvs_essai(titre: str = ""):
+    """Quel CV serait joint pour cet intitulé d'offre ?"""
+    from . import cvs
+    it = cvs.choose(titre)
+    return {"cv": it["nom"] if it else "CV principal", "id": it["id"] if it else None}
 
 
 @app.post("/api/profile/cv")
