@@ -1,6 +1,6 @@
 {
- "version": 101,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-101.zip",
- "sha256": "87ca8321749c62262e18f767b1b09a212523405fb54d7469d5de83e9f89260a7",
- "notes": "Paramètres → Mon profil et mon CV : tu peux ajouter plusieurs CV et écrire le domaine de chacun ; JobPilot joint le bon CV selon l'offre."
+ "version": 102,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-102.zip",
+ "sha256": "c48b3422410f0d07827b65e718a8aaa82a8dbd04d38274f42bb27007a910e11b",
+ "notes": "HelloWork n'apparaît plus « déconnecté » pendant une simple pause anti-robot ; la vérification de connexion HelloWork est fiable ; Claude n'est plus gaspillé sur les sites qui n'aboutissent jamais (plus d'aide disponible pour les autres) ; le rapport de problèmes commence par l'état des envois."
 }

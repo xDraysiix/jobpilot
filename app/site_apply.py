@@ -601,11 +601,32 @@ def blocked_domains() -> dict:
     return {d: t for d, t in data.items() if t > now}
 
 
-def _block_domain(dom: str, hours: int = 12) -> None:
+def block_reasons() -> dict:
+    """Pourquoi chaque site est en pause : « captcha » (vérification anti-robot) ou « compte » (connexion demandée)."""
+    try:
+        data = json.loads(env("SITE_BLOCKED_REASONS", "{}") or "{}")
+    except ValueError:
+        return {}
+    actifs = blocked_domains()
+    return {d: r for d, r in data.items() if d in actifs}
+
+
+def _block_domain(dom: str, hours: int = 12, why: str = "compte") -> None:
     from .config import save_settings
     data = blocked_domains()
     data[dom] = (datetime.now() + timedelta(hours=hours)).isoformat(timespec="minutes")
-    save_settings({"SITE_BLOCKED_DOMAINS": json.dumps(data)})
+    reasons = block_reasons()
+    reasons[dom] = why
+    save_settings({"SITE_BLOCKED_DOMAINS": json.dumps(data), "SITE_BLOCKED_REASONS": json.dumps(reasons)})
+
+
+def hw_pause() -> tuple[str, str] | None:
+    """HelloWork en pause ? Renvoie (raison, heure de reprise « HH:MM ») ou None."""
+    b = blocked_domains()
+    dom = next((d for d in b if d.endswith("hellowork.com")), None)
+    if not dom:
+        return None
+    return block_reasons().get(dom, "inconnu"), b[dom][11:16]
 
 
 def _unblock_domain(dom: str) -> None:
@@ -623,6 +644,22 @@ def _hw_logged_out(page) -> bool:
         return page.locator('input[name="HasAcceptedCGU"]').count() > 0 or "Créez votre compte Hellowork" in page.inner_text("body")[:20000]
     except Exception:
         return False
+
+
+HW_ESPACE = "https://www.hellowork.com/fr-fr/candidat/mes-candidatures.html"
+
+
+def _hw_session_ok(page) -> bool:
+    """Session HelloWork ouverte ? On ouvre « Mes candidatures », une page réservée aux personnes connectées :
+    HelloWork renvoie vers sa page de connexion si la session est fermée. (Avant la v102, on regardait la page
+    de connexion elle-même, qui garde son formulaire même quand on est connecté : « pas connecté » à tort.)"""
+    page.goto(HW_ESPACE, wait_until="domcontentloaded", timeout=45000)
+    page.wait_for_timeout(3000)
+    return _hw_espace_ok(page.url, page.locator("input[type=password]:visible").count())
+
+
+def _hw_espace_ok(final_url: str, visible_pwd: int) -> bool:
+    return "connexion-inscription" not in (final_url or "").lower() and not visible_pwd
 
 
 def _hw_login(page, back_url: str) -> bool:
@@ -755,6 +792,21 @@ _DRY_STOP = _re.compile(r"postul|candidat|envo|soumet|submit|apply|send|valid|te
 
 
 _AI_NEEDED: dict = {}
+SANS_ISSUE = "site qui n'aboutit jamais automatiquement, même avec Claude"
+
+
+def _sans_issue(d: str) -> bool:
+    """Site où Claude a déjà été essayé plusieurs fois sans aucun envoi réussi (ex. hw-recruteur.com : 45 échecs
+    en décembre 2026, 4 appels à Claude à chaque fois, soit tout le budget du jour). On n'y dépense plus Claude,
+    sauf un essai par semaine au cas où le site aurait changé."""
+    e = sites.stats().get(d) or {}
+    if e.get("ok") or e.get("ko", 0) < 4 or e.get("ia", 0) < 3:
+        return False
+    essai = e.get("essai_ia", "")
+    if essai and essai > (datetime.now() - timedelta(days=7)).isoformat(timespec="minutes"):
+        return True
+    sites.mark(d, "essai_ia", datetime.now().isoformat(timespec="minutes"))  # essai hebdomadaire autorisé
+    return False
 _AI_SKIP = DATA_DIR / "attente_claude.json"
 
 
@@ -971,6 +1023,10 @@ def apply_offer(offer_id: int, dry_run: bool = False, decide=None, sans_ia: bool
                     elif use_rules and not budget_ok("site", env_int("SITE_AI_MAX_DAY", 60)):
                         status, reason = "quota", "quota d'aide Claude du jour atteint"  # l'offre reste en file
                         break
+                    elif use_rules and ai_calls == 0 and _sans_issue(sites.domain(page.url)):
+                        # ce site n'a jamais abouti, même avec Claude : on garde l'aide de Claude pour les autres
+                        status, reason = "blocked", SANS_ISSUE
+                        break
                     elif use_rules and "hellowork.com" in page.url and ai_calls >= 2:
                         status, reason = "blocked", "HelloWork : formulaire non affiché (candidature externe)"
                         break
@@ -1172,9 +1228,10 @@ def apply_offer(offer_id: int, dry_run: bool = False, decide=None, sans_ia: bool
                 reason = "captcha"
                 dom = _domain(final_url)
                 # HelloWork : on laisse passer 3 h avant d'y revenir (rythme humain) ; autres sites : 24 h
-                _block_domain(dom, 3 if dom.endswith("hellowork.com") else 24)
+                _block_domain(dom, 3 if dom.endswith("hellowork.com") else 24, why="captcha")
             # le site refuse ou ne gère pas le formulaire : inutile d'insister 3 fois
-            o.statut = "Action requise" if (tries >= 3 or (result == "rejected" and tries >= 2)) else "En file"
+            o.statut = "Action requise" if (tries >= 3 or (result == "rejected" and tries >= 2)
+                                            or reason == SANS_ISSUE) else "En file"
             if result != "error":
                 o.score = (o.score or 0) - 20
             o.prochaine_action = f"Postuler à la main ({reason})" if o.statut == "Action requise" else o.prochaine_action
@@ -1470,11 +1527,14 @@ def verify_logins(keys: list[str]) -> dict:
                 for key, _n, url in targets:
                     ok = False
                     try:
-                        page.goto(url, wait_until="domcontentloaded", timeout=45000)
-                        page.wait_for_timeout(4000)
-                        text = page.inner_text("body")[:30000]
-                        pwd = page.locator("input[type=password]:visible").count()
-                        ok = bool(_LOGGED_IN.search(text)) and not pwd and not (key == "hellowork" and _hw_logged_out(page))
+                        if key == "hellowork":
+                            ok = _hw_session_ok(page)
+                        else:
+                            page.goto(url, wait_until="domcontentloaded", timeout=45000)
+                            page.wait_for_timeout(4000)
+                            text = page.inner_text("body")[:30000]
+                            pwd = page.locator("input[type=password]:visible").count()
+                            ok = bool(_LOGGED_IN.search(text)) and not pwd
                     except Exception as e:
                         log.info("Vérification de connexion %s impossible : %s", key, e)
                     states[key] = {"ok": ok, "date": datetime.now().isoformat(timespec="minutes")}

@@ -877,6 +877,7 @@ def post_setup(data: dict = Body(...)):
 def comptes():
     from urllib.parse import urlparse
     blocked = site_apply.blocked_domains()
+    reasons = site_apply.block_reasons()
     last: dict[str, datetime] = {}
     with get_session() as s:
         for o in s.exec(select(Offer).where(Offer.canal == "Site recruteur", Offer.date_candidature.is_not(None))).all():
@@ -897,7 +898,10 @@ def comptes():
         if any(dom.endswith(x) or x.endswith(dom) for x in skipped):
             etat = "non utilisé"
         elif any(b.endswith(dom) for b in blocked):
-            etat = "à reconnecter (ou vérification anti-robot, pause)"
+            b = next(x for x in blocked if x.endswith(dom))
+            etat = {"captcha": f"en pause jusqu'à {blocked[b][11:16]} (vérification anti-robot) : reprise automatique",
+                    "compte": "à reconnecter : le site a demandé de se connecter"}.get(
+                reasons.get(b), f"en pause jusqu'à {blocked[b][11:16]} : reprise automatique")
         elif (logins.get(key) or {}).get("ok"):
             etat = "connecté (vérifié le " + logins[key]["date"][8:10] + "/" + logins[key]["date"][5:7] + ")"
         elif key in logins:
@@ -1310,8 +1314,9 @@ def home():
         texte = f"Prochaine candidature vers {min(nxt):%H:%M}." if nxt else "En attente."
 
     a_faire = []
-    blocked = site_apply.blocked_domains()
-    if any(d.endswith("hellowork.com") for d in blocked):
+    hw = site_apply.hw_pause()
+    # une pause après une vérification anti-robot n'est pas une déconnexion : JobPilot reprend tout seul
+    if hw and hw[0] == "compte":
         a_faire.append({"texte": "HelloWork t'a déconnecté : reconnecte-toi pour débloquer ses offres.", "bouton": "Me reconnecter",
                         "action": "compte:hellowork"})
     if trouvees == 0:
@@ -1523,7 +1528,58 @@ def sante_lancer():
 def problemes_txt():
     from fastapi.responses import PlainTextResponse
     from . import bugs
-    return PlainTextResponse(bugs.report(), headers={"Content-Disposition": "inline; filename=jobpilot-problemes.txt"})
+    try:
+        etat = _etat_envois()
+    except Exception as e:  # noqa: BLE001 — le rapport doit toujours sortir
+        etat = f"(état des envois indisponible : {type(e).__name__} : {e})\n"
+    return PlainTextResponse(etat + "\n" + bugs.report(),
+                             headers={"Content-Disposition": "inline; filename=jobpilot-problemes.txt"})
+
+
+def _etat_envois() -> str:
+    """En tête du rapport : combien de candidatures partent chaque jour, et pourquoi la file attend.
+    Sert à comprendre un « il n'envoie presque plus rien » sans fouiller le PC."""
+    from . import sites
+    from .llm import available as ai_av, quota_blocked, usage_today
+    lignes = ["=== État des envois ==="]
+    depuis = datetime.now() - timedelta(days=7)
+    with get_session() as s:
+        rows = s.exec(select(Offer.date_candidature, Offer.canal).where(Offer.date_candidature >= depuis)).all()
+    par_jour: dict[str, Counter] = {}
+    for d, canal in rows:
+        par_jour.setdefault(f"{d:%Y-%m-%d}", Counter())[canal or "?"] += 1
+    for j in sorted(par_jour):
+        c = par_jour[j]
+        lignes.append(f"{j[8:10]}/{j[5:7]} : {sum(c.values())} envoyées (" + ", ".join(f"{k} {v}" for k, v in c.most_common()) + ")")
+    if not par_jour:
+        lignes.append("Aucune candidature envoyée depuis 7 jours.")
+    u = usage_today()
+    lignes.append(f"Claude aujourd'hui : {'disponible' if ai_av() else 'absent'}"
+                  + (", limite de l'abonnement atteinte" if quota_blocked() else "")
+                  + f" — appels sites {u.get('site', 0)}/{env_int('SITE_AI_MAX_DAY', 60)}"
+                  + "".join(f", {k} {v}" for k, v in u.items() if k != "site"))
+    raisons = site_apply.block_reasons()
+    pauses = site_apply.blocked_domains()
+    if pauses:
+        lignes.append("Sites en pause : " + ", ".join(f"{d} jusqu'à {t[11:16]} ({raisons.get(d, '?')})"
+                                                        for d, t in sorted(pauses.items())[:15]))
+    log_st = site_apply.login_states()
+    if log_st:
+        lignes.append("Connexions vérifiées : " + ", ".join(
+            f"{k} {'OK' if (v or {}).get('ok') else 'non'} le {(v or {}).get('date', '')[:16]}" for k, v in log_st.items()))
+    try:
+        q = site_apply.queue_explain()
+        lignes.append(f"File des sites : {q['total']} offres")
+        lignes += [f"  - {x['n']} {x['texte']}" for x in q["lignes"]]
+    except Exception as e:  # noqa: BLE001
+        lignes.append(f"File des sites : illisible ({e})")
+    st = sites.stats()
+    gros = sorted(((d, e) for d, e in st.items() if not d.startswith("ent:") and not e.get("ok") and e.get("ko", 0) >= 4),
+                  key=lambda x: -x[1].get("ko", 0))[:10]
+    if gros:
+        lignes.append("Sites qui n'aboutissent jamais : " + ", ".join(
+            f"{d} ({e.get('ko', 0)} échecs, Claude {e.get('ia', 0)}×)" for d, e in gros))
+    return "\n".join(lignes) + "\n"
 
 
 @app.post("/api/problemes/clear")
