@@ -144,6 +144,19 @@ def note(url: str, key: str, via: str = "") -> None:
         pass
 
 
+def mark(d: str, key: str, value) -> None:
+    """Enregistre une valeur libre pour ce site (ex. date du dernier essai avec Claude)."""
+    if not d:
+        return
+    data = _load()
+    e = data.setdefault(d, {"ok": 0, "ko": 0, "last": "", "last_ok": "", "results": {}})
+    e[key] = value
+    try:
+        STATS_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    except Exception:
+        pass
+
+
 def needs_ai(d: str, data: dict | None = None, known: set | None = None) -> bool:
     """Ce site a surtout eu besoin de Claude (et n'a pas encore de recette apprise)."""
     from .. import recipes
