@@ -1,6 +1,6 @@
 {
- "version": 102,
- "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-102.zip",
- "sha256": "c48b3422410f0d07827b65e718a8aaa82a8dbd04d38274f42bb27007a910e11b",
- "notes": "HelloWork n'apparaît plus « déconnecté » pendant une simple pause anti-robot ; la vérification de connexion HelloWork est fiable ; Claude n'est plus gaspillé sur les sites qui n'aboutissent jamais (plus d'aide disponible pour les autres) ; le rapport de problèmes commence par l'état des envois."
+ "version": 103,
+ "url": "https://raw.githubusercontent.com/xDraysiix/jobpilot/main/updates/JobPilot-maj-103.zip",
+ "sha256": "dc1ec1ec3ee3227e7d452da94e6adae20596565850d1c123a72de608d94bdb44",
+ "notes": "HelloWork en pause après une vérification anti-robot : un bouton « Ouvrir HelloWork » permet de la faire toi-même et de reprendre tout de suite ; le rapport détaille France Travail, les e-mails, les envois par site et l'usage de Claude par site."
 }

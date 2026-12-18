@@ -1316,7 +1316,12 @@ def home():
     a_faire = []
     hw = site_apply.hw_pause()
     # une pause après une vérification anti-robot n'est pas une déconnexion : JobPilot reprend tout seul
-    if hw and hw[0] == "compte":
+    if hw and hw[0] == "captcha":
+        # JobPilot ne répond jamais à une vérification anti-robot : la personne peut la faire elle-même
+        a_faire.append({"texte": f"HelloWork a affiché une vérification anti-robot : ses offres sont en pause jusqu'à {hw[1]}. "
+                                 "Pour reprendre tout de suite : ouvre HelloWork, fais la vérification toi-même si elle "
+                                 "s'affiche, puis ferme la fenêtre.", "bouton": "Ouvrir HelloWork", "action": "compte:hellowork"})
+    elif hw and hw[0] == "compte":
         a_faire.append({"texte": "HelloWork t'a déconnecté : reconnecte-toi pour débloquer ses offres.", "bouton": "Me reconnecter",
                         "action": "compte:hellowork"})
     if trouvees == 0:
@@ -1558,6 +1563,43 @@ def _etat_envois() -> str:
                   + (", limite de l'abonnement atteinte" if quota_blocked() else "")
                   + f" — appels sites {u.get('site', 0)}/{env_int('SITE_AI_MAX_DAY', 60)}"
                   + "".join(f", {k} {v}" for k, v in u.items() if k != "site"))
+    par_site = site_apply.ia_sites_today()
+    if par_site:
+        lignes.append("Claude aujourd'hui par site : " + ", ".join(
+            f"{d} {n}" for d, n in sorted(par_site.items(), key=lambda x: -x[1])[:10]))
+    from urllib.parse import urlparse
+    with get_session() as s:
+        envoyes = s.exec(select(Offer.url_candidature, Offer.url, Offer.date_candidature).where(
+            Offer.canal == "Site recruteur", Offer.date_candidature >= depuis)).all()
+        hw_last = max((d for uc, u, d in s.exec(select(Offer.url_candidature, Offer.url, Offer.date_candidature).where(
+            Offer.canal == "Site recruteur", Offer.date_candidature.is_not(None))).all()
+            if "hellowork.com" in (uc or u or "")), default=None)
+    sc = Counter((urlparse(uc or u or "").hostname or "?").removeprefix("www.") for uc, u, _d in envoyes)
+    if sc:
+        lignes.append("Envoyées sur les sites (7 j) : " + ", ".join(f"{d} {n}" for d, n in sc.most_common(10)))
+    lignes.append("HelloWork : dernière candidature envoyée " + (f"le {hw_last:%d/%m à %H:%M}" if hw_last else "jamais"))
+    try:
+        pu = ft_apply.paused_until()
+        lignes.append(f"France Travail : {'relié' if ft_apply.configured() else 'NON relié'}"
+                      + (f", en pause jusqu'à {pu:%d/%m %H:%M}" if pu else "")
+                      + f", aujourd'hui {ft_apply.sent_today()}/{ft_apply.daily_quota()}"
+                      + f", envoi auto {'oui' if env('FT_AUTO', '1') == '1' else 'NON'}"
+                      + f", session vérifiée {env('FT_SESSION_OK') or 'jamais'}")
+    except Exception as e:  # noqa: BLE001
+        lignes.append(f"France Travail : état illisible ({e})")
+    try:
+        lignes.append(f"E-mails : boîte {'reliée' if mailer.configured() else 'NON reliée'}"
+                      + f", aujourd'hui {mailer.sent_today()}/{mailer.daily_quota()}"
+                      + f", spontanées auto {'oui' if env('SPONT_AUTO', '1') == '1' else 'NON'}"
+                      + f", envoi auto {'oui' if env('AUTO_SEND', '1') == '1' else 'NON'}"
+                      + (", JobPilot en PAUSE" if env("PAUSED", "0") == "1" else ""))
+    except Exception as e:  # noqa: BLE001
+        lignes.append(f"E-mails : état illisible ({e})")
+    with get_session() as s:
+        en_file = Counter(m or "?" for m in s.exec(select(Offer.mode_candidature).where(Offer.statut == "En file")).all())
+        sans_lettre = s.exec(select(func.count()).select_from(Offer).where(Offer.statut == "En file", Offer.lettre == "")).one()
+    lignes.append("Offres en file par canal : " + ", ".join(f"{k} {v}" for k, v in en_file.most_common())
+                  + f" — dont {sans_lettre} sans lettre (attendent leur lettre)")
     raisons = site_apply.block_reasons()
     pauses = site_apply.blocked_domains()
     if pauses:
