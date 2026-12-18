@@ -792,6 +792,25 @@ _DRY_STOP = _re.compile(r"postul|candidat|envo|soumet|submit|apply|send|valid|te
 
 
 _AI_NEEDED: dict = {}
+_IA_SITES = DATA_DIR / "claude_sites.json"
+
+
+def ia_sites_today() -> dict:
+    """Appels à Claude d'aujourd'hui, par site (pour voir où part le budget du jour)."""
+    try:
+        d = json.loads(_IA_SITES.read_text(encoding="utf-8"))
+        return d.get("sites", {}) if d.get("jour") == date.today().isoformat() else {}
+    except Exception:
+        return {}
+
+
+def note_ia_site(dom: str) -> None:
+    data = ia_sites_today()
+    data[dom] = data.get(dom, 0) + 1
+    try:
+        _IA_SITES.write_text(json.dumps({"jour": date.today().isoformat(), "sites": data}), encoding="utf-8")
+    except Exception:
+        pass
 SANS_ISSUE = "site qui n'aboutit jamais automatiquement, même avec Claude"
 
 
@@ -1039,6 +1058,7 @@ def apply_offer(offer_id: int, dry_run: bool = False, decide=None, sans_ia: bool
                             if use_rules:
                                 note_call("site")
                                 sites.note(page.url, "ia")
+                                note_ia_site(sites.domain(page.url))
                             res = decide(state)
                             if use_rules:
                                 learned.extend(recipes.from_ai(res, state, sites.domain(page.url), info.get("identite")))

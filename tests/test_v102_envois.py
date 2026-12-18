@@ -86,3 +86,32 @@ def test_rapport_commence_par_l_etat_des_envois(cfg):
     assert "hellowork.com jusqu'à" in txt and "(captcha)" in txt
     assert "File des sites" in txt
     assert "rapport de problèmes" in txt
+
+
+def test_rapport_v103_canaux_et_claude_par_site(cfg, tmp_path, monkeypatch):
+    from app import db, main, site_apply as sa
+    monkeypatch.setattr(sa, "_IA_SITES", tmp_path / "claude_sites.json")
+    sa.note_ia_site("michaelpage.fr")
+    sa.note_ia_site("michaelpage.fr")
+    sa.note_ia_site("app.beetween.com")
+    assert sa.ia_sites_today() == {"michaelpage.fr": 2, "app.beetween.com": 1}
+    with db.get_session() as s:
+        s.add(db.Offer(titre="Comptable", entreprise="B", url="https://www.hellowork.com/fr-fr/emplois/1.html",
+                       source="t", source_id="2", dedup_key="b2", canal="Site recruteur", statut="Postulé",
+                       date_candidature=datetime.now()))
+        s.add(db.Offer(titre="Paie", entreprise="C", url="https://c.fr/1", source="t", source_id="3", dedup_key="c3",
+                       statut="En file", mode_candidature="email"))
+        s.commit()
+    txt = main.problemes_txt().body.decode("utf-8")
+    assert "Claude aujourd'hui par site : michaelpage.fr 2, app.beetween.com 1" in txt
+    assert "Envoyées sur les sites (7 j) : hellowork.com 1" in txt
+    assert "HelloWork : dernière candidature envoyée le" in txt
+    assert "France Travail :" in txt and "E-mails :" in txt
+    assert "Offres en file par canal : email 1 — dont 1 sans lettre" in txt
+
+
+def test_accueil_propose_de_debloquer_hellowork_soi_meme(cfg):
+    from app import main, site_apply as sa
+    sa._block_domain("hellowork.com", 3, why="captcha")
+    todo = [t for t in main.home()["a_faire"] if t.get("action") == "compte:hellowork"]
+    assert todo and "toi-même" in todo[0]["texte"] and todo[0]["bouton"] == "Ouvrir HelloWork"
